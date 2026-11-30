@@ -207,29 +207,85 @@ const INTERVIEW_QUESTIONS = [
           + "with a global team again. I had that experience as a Process Analyst, and it's "
           + "something I'd like to have again." },
 
+  /* ---- Pergunta 3: resposta-espelho ----
+     A pergunta do projeto, que mede como a pessoa PENSA e não o tamanho do que
+     ela fez. A resposta do dono chegou em cinco parágrafos e cada um virou um
+     bloco, que é a divisão que ela já tinha: o que era a rotina, qual era o
+     problema de verdade, o que ele construiu, o resultado e o passo seguinte.
+
+     A ordem aqui também é a tática: o problema só pesa depois do contexto, o
+     número só vale depois do que foi construído, e o passo seguinte é o que
+     mostra que ele sabe onde a rotina ainda não chegou. */
   { id: "i-3",
-    kind: "soon",
+    kind: "mirror",
     tag: "Project story",
     question: "Walk me through a recent project.",
-    porque: "Aqui eles medem como você pensa, não o tamanho do projeto. Use uma estrutura "
-          + "simples: qual era o problema do negócio, o que você fez, como ficou. Termine "
-          + "com o número e com o que faria diferente — isso separa quem executou de quem "
-          + "entendeu.",
-    pontos: [
-      "o problema, do ponto de vista do negócio",
-      "o que exatamente você fez",
-      "as ferramentas que entraram",
-      "o resultado, com número",
-      "o que você faria diferente hoje",
+    porque: "Aqui eles medem como você pensa, não o tamanho do projeto. A sua resposta padrão "
+          + "vem em cinco blocos — o contexto, o problema de verdade, o que você construiu, o "
+          + "resultado com número e o passo seguinte.",
+    partes: [
+      { topic: "What the routine was",
+        funcao: "Situar em duas frases: de quem era a rotina e de onde vinham os dados. "
+              + "Contexto curto, para o problema do bloco seguinte ter onde cair.",
+        dica: "Comece devagar: é a abertura, e a pessoa ainda está se situando. Duas frases e "
+            + "siga.",
+        en: "Sure. The project was a data routine for my own team. The data comes from an "
+          + "internal system." },
+      { topic: "The real problem",
+        funcao: "Dizer o problema óbvio (o tempo) e então descartá-lo pelo problema real: o "
+              + "resultado mudava conforme quem fazia. É o bloco que mostra que você enxerga "
+              + "além do cronômetro.",
+        dica: "A virada está na frase do meio — faça uma pausa antes dela. É o que separa "
+            + "“demorava” de “não dava para confiar”.",
+        en: "It was a manual process, and it took about four hours every week. But the time "
+          + "was not the main problem. The real problem was that the result changed depending "
+          + "on who did it. The validation rules were only in people's heads." },
+      { topic: "What you built",
+        funcao: "Contar a solução em passos, na ordem em que ela roda, e fechar com a frase "
+              + "que explica o ganho de verdade: a regra saiu da cabeça das pessoas e virou "
+              + "código.",
+        dica: "São passos: marque cada um com uma pausa curta, como quem enumera. A última "
+            + "frase é o fecho do bloco, não mais um passo.",
+        en: "So I rebuilt the process in Python and SQL. First, the script gets the data from "
+          + "the system. Then it cleans and validates the data, always in the same order. "
+          + "Then it saves the data in the format we need for analysis. Now the rules are in "
+          + "the code, not in people's heads." },
+      { topic: "The result, and what matters most",
+        funcao: "Dar o número e, logo depois, dizer que o número não é o principal. Quem "
+              + "entrega só a economia de tempo parece eficiente; quem entrega a confiança no "
+              + "dado parece engenheiro.",
+        dica: "Os dois números são a âncora do bloco: diga-os separados e sem pressa. Depois "
+            + "do “but for me” o tom muda — é a sua opinião, não o relatório.",
+        en: "Today it takes about fifteen minutes instead of four hours. That is around 190 "
+          + "hours per year that we can use for analysis. But for me, the most important part "
+          + "is different: now the result is the same every time. We don't have two versions "
+          + "of the same number anymore." },
+      { topic: "The next step",
+        funcao: "Fechar mostrando que você sabe onde a rotina ainda não chegou, e que já foi "
+              + "atrás disso por conta própria. É o mesmo movimento do bloco da ponte da "
+              + "pergunta das ferramentas.",
+        dica: "É o bloco mais curto e o fecho: diga-o inteiro, sem emendar outra ideia, e "
+            + "pare. A lista do fim se diz devagar, item por item.",
+        en: "The next step for this routine is orchestration. I practised that in a personal "
+          + "project: a pipeline with Airflow, idempotent DAGs and annual backfill, running "
+          + "in Docker." },
     ],
-    modelo: "Of course. The problem was that the sales team didn't trust the weekly report — "
-          + "every area had its own number for revenue. What I did was map where each number "
-          + "came from, and we found three different definitions of a closed deal. I started "
-          + "by agreeing on one definition with the sales lead, then I rebuilt the model in "
-          + "dbt with tests on the key columns and put a single dashboard on top of it. In "
-          + "the end we went from three numbers to one, and the weekly meeting stopped "
-          + "arguing about the data. If I did it again, I would write the definitions down "
-          + "with the business before touching any SQL." },
+    modelo: "Sure. The project was a data routine for my own team. The data comes from an "
+          + "internal system.\n\n"
+          + "It was a manual process, and it took about four hours every week. But the time "
+          + "was not the main problem. The real problem was that the result changed depending "
+          + "on who did it. The validation rules were only in people's heads.\n\n"
+          + "So I rebuilt the process in Python and SQL. First, the script gets the data from "
+          + "the system. Then it cleans and validates the data, always in the same order. "
+          + "Then it saves the data in the format we need for analysis. Now the rules are in "
+          + "the code, not in people's heads.\n\n"
+          + "Today it takes about fifteen minutes instead of four hours. That is around 190 "
+          + "hours per year that we can use for analysis. But for me, the most important part "
+          + "is different: now the result is the same every time. We don't have two versions "
+          + "of the same number anymore.\n\n"
+          + "The next step for this routine is orchestration. I practised that in a personal "
+          + "project: a pipeline with Airflow, idempotent DAGs and annual backfill, running "
+          + "in Docker." },
 
   /* ---- Pergunta 4: resposta-espelho ----
      A pergunta das ferramentas da vaga, agora na forma em que ela é feita de

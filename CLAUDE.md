@@ -547,9 +547,11 @@ genéricas. O exercício é reproduzir a resposta padrão dele até sair sem pen
 **O combinado é um espelho por vez:** o dono pratica uma pergunta até ela sair
 inteira, então escreve a resposta padrão da próxima. Quando ela chegar, a
 pergunta vira `mirror` — troque `pontos` por `partes[]` e ponha a resposta
-inteira no `modelo`. Hoje há três espelhos: a pergunta 1 ("Tell me about
+inteira no `modelo`. Hoje há quatro espelhos: a pergunta 1 ("Tell me about
 yourself."), a 2 ("I noticed a few changes in the last two years — can you walk
-me through them?") e a 4, a das ferramentas da vaga.
+me through them?"), a 3 ("Walk me through a recent project.") e a 4, a das
+ferramentas da vaga. Faltam a 5 (pretensão salarial) e a 6 (as perguntas para o
+entrevistador).
 
 - **O enunciado muda quando a resposta chega, e isso é o normal.** A posição 2
   era "Why are you looking to leave your current role?" e a 4 era "What's your
@@ -582,13 +584,15 @@ me through them?") e a 4, a das ferramentas da vaga.
   answer yet"** — é o mesmo estado do "No decks yet", e serve de roteiro do que
   falta escrever.
 - **O número de blocos é da resposta, não uma tabela.** A pergunta 1 tem cinco
-  blocos, a 2 tem quatro (os quatro parágrafos em que ela foi escrita) e a 4 tem
-  seis, que o dono já entregou separados e nomeados. Cortar para igualar
-  partiria um parágrafo no meio, e parágrafo é a unidade em que a resposta é
-  dita.
+  blocos, a 2 tem quatro, a 3 tem cinco e a 4 tem seis. Nas três últimas o corte
+  é o parágrafo em que a resposta foi escrita (na 4 o dono já os entregou
+  separados e nomeados). Cortar para igualar partiria um parágrafo no meio, e
+  parágrafo é a unidade em que a resposta é dita.
 - **Quando a resposta chega já em blocos, respeite a divisão e a ORDEM.** Na
   pergunta 4 a ordem é a tática: o gap só funciona depois do que é forte, e a
-  ponte só funciona depois do gap. Um bloco pode ter mais de um parágrafo (o
+  ponte só funciona depois do gap. Na 3 é a mesma coisa: o problema só pesa
+  depois do contexto, o número só vale depois do que foi construído, e o passo
+  seguinte é o que mostra que ele sabe onde a rotina ainda não chegou. Um bloco pode ter mais de um parágrafo (o
   bloco 2 dela tem dois, um por ferramenta) — a emenda normaliza o espaço em
   branco, então isso não muda o `modelo`.
 - **O `funcao` sai do que o dono escreveu junto da resposta**, quando ele
