@@ -583,8 +583,8 @@ entrevistador).
   Pergunta ainda sem resposta padrão aparece em tracejado, com **"No standard
   answer yet"** — é o mesmo estado do "No decks yet", e serve de roteiro do que
   falta escrever.
-- **O número de blocos é da resposta, não uma tabela.** A pergunta 1 tem cinco
-  blocos, a 2 tem quatro, a 3 tem cinco e a 4 tem seis. Nas três últimas o corte
+- **O número de blocos é da resposta, não uma tabela.** A pergunta 1 tem
+  quatro blocos, a 2 tem quatro, a 3 tem cinco e a 4 tem seis. Nas três últimas o corte
   é o parágrafo em que a resposta foi escrita (na 4 o dono já os entregou
   separados e nomeados). Cortar para igualar partiria um parágrafo no meio, e
   parágrafo é a unidade em que a resposta é dita.
@@ -607,8 +607,8 @@ são os `pontos`, que agora servem de roteiro de escrita, não de nota.
 
 ### A pergunta-espelho
 
-- A resposta vive em **`partes[]`, cinco blocos temáticos** — a âncora, de onde
-  você vem, a virada para dados, o que você faz hoje, por que esta vaga —, e o
+- A resposta vive em **`partes[]`, um bloco por tópico** (na pergunta 1 são
+  quatro: quem você é, de onde veio, o que construiu, o que procura), e o
   `modelo` guarda a resposta inteira emendada. Cada bloco tem `topic` (o rótulo
   que a tela mostra, em inglês), `en` (o que tem de ser escrito) e as duas
   orientações do dono: `funcao` e `dica`.
@@ -621,9 +621,10 @@ são os `pontos`, que agora servem de roteiro de escrita, não de nota.
   uh-NAL-uh-sis"), então só aparece **depois** de conferir, sob o rótulo
   `Delivery`. Trocar a ordem entrega a resposta; o teste do módulo trava as
   duas pontas.
-- **O bloco de abertura é curto de propósito** (uma frase, onze palavras): a
-  graça dele é parar ali. Foi por ele que a faixa do validador abriu para 8 a
-  80 palavras.
+- **Bloco de uma frase só existe e é de propósito**: o primeiro da pergunta 4
+  ("Sure, let me go through them one by one.") tem nove palavras, e a graça
+  dele é parar ali. Foi por um bloco assim que a faixa do validador abriu para
+  8 a 80 palavras.
 - **Cada bloco é praticado como um DECK**, com tela de escolha e histórico
   próprio, igual ao módulo de tradução. O combinado é levar um bloco a 100%
   antes de pegar o próximo, então a tela de escolha mostra a nota de cada um e
@@ -677,7 +678,10 @@ são os `pontos`, que agora servem de roteiro de escrita, não de nota.
   `INTERVIEW_STORAGE_KEY` em `js/app.js` (`_r1` → `_r2` → …). **Acrescentar uma
   pergunta não é trocar o banco:** as chaves das outras não mudam, e subir a
   chave apagaria a nota de quem está no meio do "leve um bloco a 100%". Suba
-  quando o TEXTO de uma resposta já praticada mudar — foi o caso do `_r4`.
+  quando o TEXTO de uma resposta já praticada mudar — foi o caso do `_r4` e do
+  `_r5`, este quando a resposta 1 foi reescrita e passou de cinco blocos para
+  quatro. Subir apaga o histórico de TODAS as respostas, porque a chave é uma
+  só; diga isso ao dono ao subir.
 
 ### A tela
 
