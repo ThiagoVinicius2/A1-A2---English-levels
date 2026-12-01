@@ -2,7 +2,7 @@
 const STORAGE_KEY = "enCheckLastResults";
 const CONV_STORAGE_KEY = "enCheckConvResults_r10";  // r10: o vocabulário da aula (locked out, advice, o cachorro, condo) — banco novo, resultado da rodada anterior fica de fora
 const TRANS_STORAGE_KEY = "enCheckTransResults_r3"; // r3: chaves de deck prefixadas pela unidade (u01-...)
-const INTERVIEW_STORAGE_KEY = "enCheckInterviewResults_r4"; // r4: resposta padrão refeita em cinco blocos novos
+const INTERVIEW_STORAGE_KEY = "enCheckInterviewResults_r5"; // r5: a resposta 1 foi reescrita e passou de cinco blocos para quatro
 const WEAK_THRESHOLD = 75;   // usado só para colorir a barra de desempenho (verde/amarelo/vermelho)
 const MASTERY_PCT = 100;     // qualquer categoria abaixo disso sempre entra na revisão/prática
 

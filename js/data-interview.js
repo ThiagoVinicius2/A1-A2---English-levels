@@ -9,9 +9,9 @@
      na rodada.** Aqui existe gabarito: o texto digitado é comparado com o da
      resposta, parte por parte, pelo mesmo corretor do módulo de tradução
      (contração, caixa, pontuação e erro de digitação já resolvidos lá). A
-     resposta vive em `partes[]`, **cinco blocos temáticos** — a âncora, de
-     onde você vem, a virada para dados, o que você faz hoje e por que esta
-     vaga —, e o `modelo` guarda a resposta inteira emendada. A tela não dá
+     resposta vive em `partes[]`, **um bloco por tópico** — na pergunta 1 são
+     quatro: quem você é, de onde veio, o que construiu e o que procura —, e o
+     `modelo` guarda a resposta inteira emendada. A tela não dá
      deixa em português: mostra a pergunta, o **tópico** do bloco e o campo.
      A resposta inteira numa caixa só já foi tentada e não funcionou nesta
      etapa: são quase duzentas palavras de memória, e o dono pediu para
@@ -44,10 +44,10 @@
    módulo de tradução. Por isso a chave do bloco é prefixada pelo id da
    pergunta (`i-2-b3`), e o `getInterviewBlocks(id)` filtra por ela.
 
-   O número de blocos é da resposta, não uma tabela: a pergunta 1 tem cinco
-   (foi como o dono escreveu) e a pergunta 2 tem quatro, que são os quatro
-   parágrafos dela. Cortar a 2 em cinco para igualar partiria um parágrafo no
-   meio, e parágrafo é a unidade em que a resposta é dita.
+   O número de blocos é da resposta, não uma tabela: hoje são quatro, quatro,
+   cinco e seis. O corte é o parágrafo em que a resposta foi escrita — cortar
+   para igualar partiria um parágrafo no meio, e parágrafo é a unidade em que
+   a resposta é dita.
 
    Idioma: a pergunta e o modelo são o inglês que a pessoa vai produzir. O
    `porque` e os `pontos` são a orientação — conteúdo pedagógico, então em
@@ -67,8 +67,8 @@ const INTERVIEW_QUESTIONS = [
      errado" seria inútil — uma palavra trocada já derruba a comparação
      inteira. Quem conta é o `transDiffWords()` do módulo de tradução, palavra
      por palavra: a nota é quantas palavras da resposta saíram, e a tela
-     mostra quais faltaram e quais sobraram. As palavras dos cinco blocos
-     somam a resposta inteira — o validador confere essa soma.
+     mostra quais faltaram e quais sobraram. As palavras dos blocos somam a
+     resposta inteira — o validador confere essa soma.
 
      Não cadastre `accept` com outra formulação: o objetivo é dizer ESTA
      resposta, não uma parecida. */
@@ -77,65 +77,61 @@ const INTERVIEW_QUESTIONS = [
     tag: "Opening",
     question: "Tell me about yourself.",
     porque: "É a primeira pergunta e serve para você escolher a história que o resto da "
-          + "entrevista vai seguir. A sua resposta padrão vem em cinco blocos: escreva cada "
+          + "entrevista vai seguir. A sua resposta padrão vem em quatro blocos: escreva cada "
           + "um de memória, e a tela marca palavra por palavra o que saiu, o que faltou e o "
           + "que sobrou. No fim do quinto você lê a resposta inteira.",
     partes: [
-      { topic: "The anchor — one line, then stop",
-        funcao: "Dar à recrutadora uma etiqueta mental para você já na primeira frase.",
-        dica: "Fale essa frase devagar e pare. É a frase mais importante da resposta.",
-        en: "Sure, happy to. I'm a production engineer who moved into data." },
-      { topic: "Where you came from",
-        funcao: "Mostrar os dez anos de bagagem sem parecer que você está fora do mundo de dados.",
-        dica: "Os nomes das empresas fazem trabalho sozinhos: diga-os com calma. “Bosch” em inglês "
-            + "é BOSH, e “Volkswagen” é VOLKS-wagen, não “vólksvagen”.",
-        en: "I worked for about ten years in industrial companies — Volkswagen, Bosch and "
-          + "Sumitomo. Most of that time I worked with production data: machine stoppages, quality and "
-          + "waste." },
-      { topic: "The turn into data",
-        funcao: "Explicar por que você mudou. Sem isso fica a dúvida “por que um cara de fábrica "
-              + "está aqui?” — e dúvida não respondida vira objeção.",
-        dica: "“analysis” é uh-NAL-uh-sis, não “aná-lisis”. “reliable” é "
-            + "ri-LAI-uh-bul.",
-        en: "I started working with data because of that. In the factory, the hard part was never "
-          + "the analysis — it was getting reliable data. So I learned SQL and BI tools to solve that "
-          + "myself. In 2025 I moved into data full time." },
-      { topic: "What you do today",
-        funcao: "O bloco mais concreto. Um número, nada de sopa de siglas.",
-        dica: "“I take data from different systems, organise it, test it, and deliver it” é "
-            + "ouro com recrutador: explica engenharia de dados sem usar a palavra. “Qlik” "
-            + "se fala “click”.",
-        en: "Today I'm a Data and BI Analyst. I build and maintain data "
-          + "pipelines — I take data from different systems, organise it, test it, and deliver it "
-          + "ready for analysis. The largest datasets I work with have around twenty million rows, "
-          + "and they feed Power BI and Qlik Sense dashboards. I also use Python and Airflow to "
-          + "automate these processes." },
-      { topic: "Why this role",
-        funcao: "Fechar amarrando a sua história à vaga. Nunca termine no bloco 4 — termine aqui, "
-              + "senão ela precisa perguntar.",
-        dica: "É o fecho: depois dele, silêncio. Deixe a próxima pergunta vir.",
-        en: "And that's why this position caught my attention. It's a data engineering role, which "
-          + "is the direction I've been building towards. And it's in an industrial environment, "
-          + "which is where I come from. I'm used to working with engineers, so that part feels "
-          + "natural to me." },
+      { topic: "Who you are and what you do",
+        funcao: "Dizer quem você é e o que faz em três frases, e fechar com a sua posição "
+              + "dentro da área — é ela que diz que tipo de analista você é.",
+        dica: "A lista de ferramentas se diz corrida, sem pausa entre elas; a última frase, "
+            + "não: ela é a sua opinião e pede um respiro antes.",
+        en: "Sure. I'm Thiago, I work as a data analyst. I'm responsible for taking care of "
+          + "numbers and analysis, and most of the time I use SQL, Python, Excel and BI "
+          + "tools. I focus on the structure behind dashboards — it's the main step of a "
+          + "data project." },
+      { topic: "Where you came from, and the migration",
+        funcao: "Explicar a virada: os anos de indústria, o cargo que já usava dados, por que "
+              + "você mudou e há quanto tempo. Fecha com a frase que diz que a decisão foi "
+              + "boa — sem ela a história soa como acaso.",
+        dica: "É o bloco mais longo: três frases, uma pausa clara entre cada. Os nomes das "
+            + "empresas se dizem devagar, e “Volkswagen” em inglês é VOLKS-wagen.",
+        en: "I spent 10 years in industry — Volkswagen, Bosch, Sumitomo — and in my last "
+          + "years there I worked as a process analyst, focused on manufacturing improvement "
+          + "but using a lot of data in my projects. That's why I got interested in data and "
+          + "made the migration. It's been around 3 years working specifically with data "
+          + "tools and projects, and it was the right decision." },
+      { topic: "What you built recently",
+        funcao: "Dar a prova concreta: um resultado com número e uma escala com número. Dois "
+              + "fatos, nada de explicação — a explicação é a pergunta seguinte.",
+        dica: "Os números são o bloco inteiro: diga cada um separado e sem pressa. Se correr "
+            + "aqui, a prova se perde.",
+        en: "Recently I made an improvement using Python and automated one task that took 4 "
+          + "hours a week — now it takes just 15 minutes. I also take care of some tables "
+          + "with more than 20 million rows." },
+      { topic: "What you are looking for",
+        funcao: "Fechar amarrando a sua história à vaga: o ambiente que você procura e para "
+              + "onde quer crescer. Nunca termine no bloco anterior — termine aqui.",
+        dica: "É o fecho: depois da última frase, silêncio. Deixe a próxima pergunta vir.",
+        en: "Now I'm looking for an international team, working in English, where I can keep "
+          + "doing analysis and BI — and keep growing on the technical side. That's why I'm "
+          + "here." },
     ],
-    modelo: "Sure, happy to. I'm a production engineer who moved into data.\n\n"
-          + "I worked for about ten years in industrial companies — Volkswagen, Bosch and "
-          + "Sumitomo. Most of that time I worked with production data: machine stoppages, quality "
-          + "and waste.\n\n"
-          + "I started working with data because of that. In the factory, the hard part was never "
-          + "the analysis — it was getting reliable data. So I learned SQL and BI tools to solve "
-          + "that myself. In 2025 I moved into data full time.\n\n"
-          + "Today I'm a Data and BI Analyst. I build and maintain data "
-          + "pipelines — I take data from different systems, organise it, test it, and deliver it "
-          + "ready for analysis. The largest datasets I work with have around twenty million rows, "
-          + "and they feed Power BI and Qlik Sense dashboards. I also use Python and Airflow to "
-          + "automate these processes.\n\n"
-          + "And that's why this position caught my attention. It's a data engineering role, which "
-          + "is the direction I've been building towards. And it's in an industrial environment, "
-          + "which is where I come from. I'm used to working with engineers, so that part feels "
-          + "natural to me." },
-
+    modelo: "Sure. I'm Thiago, I work as a data analyst. I'm responsible for taking care of "
+          + "numbers and analysis, and most of the time I use SQL, Python, Excel and BI "
+          + "tools. I focus on the structure behind dashboards — it's the main step of a "
+          + "data project.\n\n"
+          + "I spent 10 years in industry — Volkswagen, Bosch, Sumitomo — and in my last "
+          + "years there I worked as a process analyst, focused on manufacturing improvement "
+          + "but using a lot of data in my projects. That's why I got interested in data and "
+          + "made the migration. It's been around 3 years working specifically with data "
+          + "tools and projects, and it was the right decision.\n\n"
+          + "Recently I made an improvement using Python and automated one task that took 4 "
+          + "hours a week — now it takes just 15 minutes. I also take care of some tables "
+          + "with more than 20 million rows.\n\n"
+          + "Now I'm looking for an international team, working in English, where I can keep "
+          + "doing analysis and BI — and keep growing on the technical side. That's why I'm "
+          + "here." },
   /* ---- Pergunta 2: resposta-espelho ----
      A segunda resposta padrão do dono, e a segunda pergunta a virar espelho. Ela
      responde ao que o recrutador vê no currículo (várias trocas em dois anos) e,
