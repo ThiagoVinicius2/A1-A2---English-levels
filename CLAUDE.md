@@ -634,11 +634,21 @@ são os `pontos`, que agora servem de roteiro de escrita, não de nota.
   palavras de memória é demais nesta etapa) e os cinco blocos numa fila
   obrigatória (não dá para treinar um só). Se mudar de novo, lembre que o
   `modelo` precisa continuar sendo a emenda exata dos blocos.
-- **Trocar o texto da resposta é trocar o banco:** suba o
-  `INTERVIEW_STORAGE_KEY` (`_r3` → `_r4` → …), senão a nota do bloco antigo
-  aparece como se fosse do novo. Teste que repete a chave por escrito falha por
-  estar velho e não por bug — o smoke lê `INTERVIEW_STORAGE_KEY` e
-  `TRANS_STORAGE_KEY` da própria página.
+- **Reescrever um bloco NÃO custa mais o histórico do módulo.** Cada nota
+  gravada leva a **marca do texto** do bloco (`interviewBlockStamp()`: as
+  palavras normalizadas, resumidas num número), e `loadInterviewStats()` joga
+  fora a nota cuja marca não bate com o texto de hoje — só a dela. Antes disso
+  a única saída era subir a `INTERVIEW_STORAGE_KEY`, e um bloco reescrito
+  zerava as quatro respostas; foi o que aconteceu no `_r5`. A marca usa o
+  `transNormalize()`, então mexer só na pontuação não joga a nota fora, e
+  trocar uma palavra joga.
+  Nota antiga, sem marca, é julgada pelo **total de palavras** — é o único
+  campo dela que acompanha o texto, e é regra de transição: tudo que for
+  gravado daqui para a frente tem marca. Chave de bloco que não existe mais
+  sai do histórico no mesmo lugar.
+- Teste que repete a chave do `localStorage` por escrito falha por estar velho
+  e não por bug — o smoke lê `INTERVIEW_STORAGE_KEY` e `TRANS_STORAGE_KEY` da
+  própria página.
 - **A tela não dá deixa em português**: mostra a pergunta na etiqueta, o
   **tópico** do bloco como enunciado e o campo. Houve uma versão com a frase em
   português acima do campo e ela saiu: ali a deixa entrega a resposta.
@@ -678,10 +688,11 @@ são os `pontos`, que agora servem de roteiro de escrita, não de nota.
   `INTERVIEW_STORAGE_KEY` em `js/app.js` (`_r1` → `_r2` → …). **Acrescentar uma
   pergunta não é trocar o banco:** as chaves das outras não mudam, e subir a
   chave apagaria a nota de quem está no meio do "leve um bloco a 100%". Suba
-  quando o TEXTO de uma resposta já praticada mudar — foi o caso do `_r4` e do
-  `_r5`, este quando a resposta 1 foi reescrita e passou de cinco blocos para
-  quatro. Subir apaga o histórico de TODAS as respostas, porque a chave é uma
-  só; diga isso ao dono ao subir.
+  quando o **formato** do histórico mudar. Texto de bloco reescrito não pede
+  mais chave nova: quem resolve isso é a marca do texto (acima), que apaga só a
+  nota do bloco afetado. Foi por não existir ainda que o `_r4` e o `_r5`
+  zeraram tudo. Subir a chave apaga o histórico de TODAS as respostas, porque
+  ela é uma só — se precisar mesmo subir, diga isso ao dono.
 
 ### A tela
 
@@ -760,7 +771,10 @@ exatamente essa diferença que escondia o bug dos 11%.
   bloco de outra, "Select all" marca só os da pergunta aberta, uma rodada
   chamada com chaves de duas respostas fica na primeira, o "Next block" nunca
   aponta para outra resposta e praticar a segunda não apaga o histórico da
-  primeira. As palavras dos blocos somam a resposta inteira O teste ainda registra **por que** a régua é por
+  primeira. **A marca do texto:** a nota de um bloco reescrito some sozinha, a
+  dos outros fica, chave de bloco que não existe mais sai, a nota gravada hoje
+  nasce com marca, mexer só na pontuação não apaga nada e trocar uma palavra
+  apaga. As palavras dos blocos somam a resposta inteira O teste ainda registra **por que** a régua é por
   palavra: o veredito inteiro do corretor dá "diferente" tanto para uma palavra
   trocada quanto para uma resposta inventada — num par de **frases sintéticas**,
   porque rodar isso sobre um bloco curto dá "quase" (a tolerância de digitação

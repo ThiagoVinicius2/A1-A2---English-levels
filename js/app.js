@@ -1974,9 +1974,27 @@ function toggleInterviewLandingDetails() {
 /* ---------- Histórico por bloco ---------- */
 /* Mesmo formato do histórico por deck da tradução: cada rodada MESCLA, então
    bloco fora da rodada mantém a nota da última vez que foi praticado. */
+/* Nota de bloco cujo TEXTO mudou é nota de outra coisa, então ela some aqui —
+   e só ela. Antes disso, reescrever uma resposta obrigava a subir a
+   INTERVIEW_STORAGE_KEY, o que zerava o módulo inteiro por causa de um bloco.
+   Duas réguas, porque há dado gravado dos dois jeitos:
+   - entrada nova traz `stamp` (a marca do texto) e some quando a marca não bate;
+   - entrada antiga, sem `stamp`, é julgada pelo total de palavras, que é o
+     único campo dela que acompanha o texto. É regra de transição: toda nota
+     gravada a partir de agora tem marca.
+   Bloco que não existe mais também sai, senão a chave fica órfã para sempre. */
 function loadInterviewStats() {
   const guardado = loadResults(INTERVIEW_STORAGE_KEY);
-  return guardado && guardado.blocos ? guardado.blocos : {};
+  const gravado = guardado && guardado.blocos ? guardado.blocos : {};
+  const limpo = {};
+  Object.keys(gravado).forEach(key => {
+    const bloco = getInterviewBlockByKey(key);
+    if (!bloco) return;
+    const s = gravado[key];
+    const velha = s.stamp ? s.stamp !== interviewBlockStamp(bloco) : s.total !== bloco.total;
+    if (!velha) limpo[key] = s;
+  });
+  return limpo;
 }
 
 function saveInterviewStats(blocos) {
@@ -2202,7 +2220,11 @@ function finishInterviewRound() {
   const stats = loadInterviewStats();
   const agora = new Date().toISOString();
   blocos.forEach(b => {
-    stats[b.key] = { pct: b.pct, acertos: b.acertos, total: b.total, date: agora };
+    const bloco = getInterviewBlockByKey(b.key);
+    stats[b.key] = {
+      pct: b.pct, acertos: b.acertos, total: b.total, date: agora,
+      stamp: bloco ? interviewBlockStamp(bloco) : "",
+    };
   });
   saveInterviewStats(stats);
 

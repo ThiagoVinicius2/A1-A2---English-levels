@@ -45,6 +45,7 @@ function carregar(arquivos = ["data.js", "data-conversation.js", "data-translate
     interviewTotalWords: typeof interviewTotalWords !== "undefined" ? interviewTotalWords : null,
     interviewBlockKey: typeof interviewBlockKey !== "undefined" ? interviewBlockKey : null,
     getInterviewBlocks: typeof getInterviewBlocks !== "undefined" ? getInterviewBlocks : null,
+    interviewBlockStamp: typeof interviewBlockStamp !== "undefined" ? interviewBlockStamp : null,
     getInterviewBlockByKey: typeof getInterviewBlockByKey !== "undefined" ? getInterviewBlockByKey : null,
   };`, ctx);
   return ctx.API;
@@ -131,6 +132,7 @@ function carregarApp() {
     loadTransDeckStats, saveTransDeckStats, openTransDecks,
     openInterviewQuestions, openInterviewBlocks, toggleInterviewBlock, selectAllInterviewBlocks,
     interviewCurrentQuestion, interviewQuestionProgress, renderInterviewQuestions,
+    interviewBlockStamp, getInterviewBlockByKey,
     startInterviewRound, finishInterviewRound, interviewBlockScore, interviewPct,
     submitInterviewBlock, skipInterviewBlock, nextInterviewBlock, prevInterviewBlock,
     interviewCurrentBlock, loadInterviewStats, saveInterviewStats,

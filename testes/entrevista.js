@@ -248,4 +248,49 @@ if (q2) {
        "o progresso da pergunta conta só os blocos dela já praticados");
 }
 
+/* ---- 9. a nota do bloco REESCRITO some sozinha ---- */
+/* Reescrever uma resposta não pode mais custar o histórico do módulo inteiro:
+   quem apaga é a marca do texto, bloco por bloco. Antes disso a saída era
+   subir a INTERVIEW_STORAGE_KEY, e aí a nota de TODAS as respostas ia junto. */
+const bA = blocos[0], bB = blocos[1];
+P.localStorage.setItem(P.INTERVIEW_STORAGE_KEY, JSON.stringify({
+  date: "2026-01-01T00:00:00.000Z",
+  blocos: {
+    /* nota boa: marca do texto de hoje */
+    [bA.key]: { pct: 90, acertos: 9, total: bA.total, date: "x", stamp: A.interviewBlockStamp(bA) },
+    /* nota velha: o texto do bloco mudou depois que ela foi gravada */
+    [bB.key]: { pct: 100, acertos: bB.total, total: bB.total, date: "x", stamp: "0-0" },
+    /* bloco que não existe mais */
+    "i-9-b1": { pct: 100, acertos: 5, total: 5, date: "x", stamp: "5-5" },
+  },
+}));
+const depoisDaMarca = P.loadInterviewStats();
+p.ok(depoisDaMarca[bA.key] && depoisDaMarca[bA.key].pct === 90,
+     "a nota com a marca do texto de hoje continua valendo");
+p.ok(depoisDaMarca[bB.key] === undefined,
+     "a nota de um bloco cujo texto mudou some — e só ela");
+p.ok(depoisDaMarca["i-9-b1"] === undefined, "chave de bloco que não existe mais sai do histórico");
+P.openInterviewBlocks(q1.id);
+const telaMarca = P.telaHtml();
+p.ok(telaMarca.indexOf("90%") !== -1, "a tela de escolha mostra a nota que sobreviveu");
+p.ok((telaMarca.match(/trans-deck-score none/g) || []).length === blocos.length - 1,
+     "o bloco que perdeu a nota aparece sem nota, como nunca praticado");
+
+/* nota gravada hoje nasce com a marca, senão a rede acima não serve de nada */
+P.startInterviewRound([bA.key]);
+P.campo("interview-input").value = bA.parte.en;
+P.submitInterviewBlock();
+P.nextInterviewBlock();
+const gravadaAgora = JSON.parse(P.localStorage.getItem(P.INTERVIEW_STORAGE_KEY)).blocos[bA.key];
+p.ok(gravadaAgora.stamp === A.interviewBlockStamp(bA),
+     "a nota gravada agora leva a marca do texto do bloco");
+/* e a marca é do TEXTO: pontuação não conta, palavra trocada conta */
+const comOutroTexto = { total: bA.total, parte: { en: bA.parte.en.replace(/\./g, " .") } };
+p.ok(A.interviewBlockStamp(comOutroTexto) === A.interviewBlockStamp(bA),
+     "mexer só na pontuação não joga a nota do bloco no lixo");
+const trocado = { total: bA.total, parte: { en: A.interviewCheckText(bA.parte.en, "").total
+  ? bA.parte.en.split(/\s+/).map((w, i) => (i === 1 ? "zzzz" : w)).join(" ") : "" } };
+p.ok(A.interviewBlockStamp(trocado) !== A.interviewBlockStamp(bA),
+     "trocar uma palavra muda a marca");
+
 p.fim();
