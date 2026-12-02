@@ -140,10 +140,16 @@ const INTERVIEW_QUESTIONS = [
      enunciado passou a ser o que de fato é perguntado numa entrevista.
 
      Os quatro blocos são os quatro parágrafos da resposta, na ordem em que ele a
-     escreveu: a explicação das trocas, a troca que não foi escolha dele, o
-     motivo principal de hoje e o segundo motivo. Cortar em cinco para igualar a
-     pergunta 1 partiria um parágrafo no meio, e parágrafo é a unidade em que a
-     resposta é dita. */
+     escreveu: a explicação das trocas, a troca que não foi escolha dele, o que
+     ele faz hoje (e por que isso é força) e o motivo principal de procurar
+     outro lugar. Parágrafo é a unidade em que a resposta é dita, então o corte
+     segue o parágrafo.
+
+     Os blocos 3 e 4 foram reescritos pelo dono depois da primeira versão: antes
+     eles diziam que ele queria sair do BI para a engenharia de dados; agora
+     dizem que cobrir o processo inteiro é força e que o motivo principal é
+     voltar a trabalhar com time global, em inglês. Os blocos 1 e 2 não mudaram
+     — e, por causa da marca do texto, só os dois reescritos perderam a nota. */
   { id: "i-2",
     kind: "mirror",
     tag: "Your move",
@@ -170,23 +176,25 @@ const INTERVIEW_QUESTIONS = [
         en: "One of these changes was not my decision. My position at Quality Digital was "
           + "linked to a service contract with Boticário, and when the contract was renewed, "
           + "the Data Analyst position was not part of the new agreement." },
-      { topic: "The main reason you want this move",
-        funcao: "Virar a resposta para a frente: o que você quer fazer, o que hoje divide o seu "
-              + "tempo e por que esta vaga é exatamente o lado que você quer.",
-        dica: "As três palavras da lista são o centro da resposta — diga-as separadas, com "
-            + "vírgula de verdade. E a última frase é um fecho: não emende nela.",
-        en: "Now, the main reason I'm looking for a change is the work itself. Today my job is "
-          + "split between building the data and presenting it, and I want to be fully on the "
-          + "engineering side: ETL, pipelines, modeling. This is a data engineering position, "
-          + "not a BI one, and that's the move I want to make." },
-      { topic: "The second reason",
-        funcao: "Fechar com o segundo motivo, que mostra que você já viveu o ambiente da vaga "
-              + "— é experiência, não desejo solto.",
-        dica: "É o bloco mais curto e o último: diga-o devagar e pare. O silêncio depois dele "
-            + "é o convite para a próxima pergunta.",
-        en: "And there's a second reason: it would be a chance to work in a multinational and "
-          + "with a global team again. I had that experience as a Process Analyst, and it's "
-          + "something I'd like to have again." },
+      { topic: "What you do today, and why it's a strength",
+        funcao: "Dizer que você cobre o processo inteiro e transformar isso em força, não em "
+              + "dispersão. É a frase que tira do recrutador a dúvida de onde você se encaixa.",
+        dica: "A última frase é a tese do bloco: faça uma pausa antes dela e diga as duas "
+            + "metades separadas, porque o contraste é o que carrega o argumento.",
+        en: "Today I work across the whole process — I build the data models and I also "
+          + "present the results. That's what I want to keep doing. I think it's a strength "
+          + "for an analyst: I don't just build the dashboard, I know the data behind it." },
+      { topic: "The main reason: a global team again",
+        funcao: "Dar o motivo principal e prová-lo com experiência que você já teve, não com "
+              + "vontade solta. Fecha dizendo o que mudou desde então — é isso que explica "
+              + "por que agora.",
+        dica: "O nome da empresa e o do time se dizem devagar: são a prova. A última frase é "
+            + "o fecho da resposta inteira — depois dela, silêncio.",
+        en: "The main reason I'm looking for a change is the chance to work with a global "
+          + "team again, in English. I had that experience as a Process Analyst at Sumitomo, "
+          + "working with the Japanese team. But since I moved into data, all my work has "
+          + "been in Portuguese. That's the experience I want to have again, now as a data "
+          + "analyst." },
     ],
     modelo: "Yes, since moving into data, I've had a few job changes. But there's a reason "
           + "behind that. Each move gave me new challenges and the chance to learn new tools. "
@@ -195,13 +203,14 @@ const INTERVIEW_QUESTIONS = [
           + "One of these changes was not my decision. My position at Quality Digital was "
           + "linked to a service contract with Boticário, and when the contract was renewed, "
           + "the Data Analyst position was not part of the new agreement.\n\n"
-          + "Now, the main reason I'm looking for a change is the work itself. Today my job is "
-          + "split between building the data and presenting it, and I want to be fully on the "
-          + "engineering side: ETL, pipelines, modeling. This is a data engineering position, "
-          + "not a BI one, and that's the move I want to make.\n\n"
-          + "And there's a second reason: it would be a chance to work in a multinational and "
-          + "with a global team again. I had that experience as a Process Analyst, and it's "
-          + "something I'd like to have again." },
+          + "Today I work across the whole process — I build the data models and I also "
+          + "present the results. That's what I want to keep doing. I think it's a strength "
+          + "for an analyst: I don't just build the dashboard, I know the data behind it.\n\n"
+          + "The main reason I'm looking for a change is the chance to work with a global "
+          + "team again, in English. I had that experience as a Process Analyst at Sumitomo, "
+          + "working with the Japanese team. But since I moved into data, all my work has "
+          + "been in Portuguese. That's the experience I want to have again, now as a data "
+          + "analyst." },
 
   /* ---- Pergunta 3: resposta-espelho ----
      A pergunta do projeto, que mede como a pessoa PENSA e não o tamanho do que
@@ -479,6 +488,19 @@ function getInterviewBlocks(questionId) {
     });
   });
   return blocos;
+}
+
+/* Marca do TEXTO de um bloco: muda sempre que o texto muda, e é o que permite
+   apagar só a nota do bloco reescrito em vez de subir a chave e zerar o módulo
+   inteiro. Reusa o transNormalize() do módulo de tradução (acento, caixa e
+   pontuação fora), então mexer só na pontuação de um bloco não joga a nota
+   dele no lixo. A chamada é em tempo de execução, nunca na carga — os scripts
+   entram antes do app.js. */
+function interviewBlockStamp(bloco) {
+  const t = transNormalize(bloco.parte.en);
+  let h = 0;
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 1000000007;
+  return bloco.total + "-" + h;
 }
 
 function getInterviewBlockByKey(key) {
