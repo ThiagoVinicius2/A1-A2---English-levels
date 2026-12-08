@@ -3,6 +3,7 @@ const STORAGE_KEY = "enCheckLastResults";
 const CONV_STORAGE_KEY = "enCheckConvResults_r10";  // r10: o vocabulário da aula (locked out, advice, o cachorro, condo) — banco novo, resultado da rodada anterior fica de fora
 const TRANS_STORAGE_KEY = "enCheckTransResults_r3"; // r3: chaves de deck prefixadas pela unidade (u01-...)
 const INTERVIEW_STORAGE_KEY = "enCheckInterviewResults_r5"; // r5: a resposta 1 foi reescrita e passou de cinco blocos para quatro
+const PROJECT_STORAGE_KEY = "enCheckProjectResults_r1";     // módulo 05: o pitch do projeto, por bloco e por idioma
 const WEAK_THRESHOLD = 75;   // usado só para colorir a barra de desempenho (verde/amarelo/vermelho)
 const MASTERY_PCT = 100;     // qualquer categoria abaixo disso sempre entra na revisão/prática
 
@@ -57,6 +58,8 @@ const state = {
   // --- Módulo "Job Interview" (resposta aberta: não há gabarito) ---
   interviewQuestions: [],
   interviewIndex: 0,
+  interviewModule: "interview", // qual BANCO está aberto: 04 (entrevista) ou 05 (o pitch)
+  projectLandingDetailsOpen: false,
   interviewQuestionId: null,   // a pergunta aberta: ela é a UNIDADE do módulo
   interviewBlockSelection: [], // blocos marcados na tela de escolha
   interviewRound: [],       // os blocos desta rodada, na ordem
@@ -559,6 +562,7 @@ function renderLanding() {
       ${renderConvLandingCard()}
       ${renderTransLandingCard()}
       ${renderInterviewLandingCard()}
+      ${renderProjectLandingCard()}
     </section>
   `;
 }
@@ -1984,11 +1988,11 @@ function toggleInterviewLandingDetails() {
      gravada a partir de agora tem marca.
    Bloco que não existe mais também sai, senão a chave fica órfã para sempre. */
 function loadInterviewStats() {
-  const guardado = loadResults(INTERVIEW_STORAGE_KEY);
+  const guardado = loadResults(interviewModule().key());
   const gravado = guardado && guardado.blocos ? guardado.blocos : {};
   const limpo = {};
   Object.keys(gravado).forEach(key => {
-    const bloco = getInterviewBlockByKey(key);
+    const bloco = getInterviewBlockByKey(key, interviewBank());
     if (!bloco) return;
     const s = gravado[key];
     const velha = s.stamp ? s.stamp !== interviewBlockStamp(bloco) : s.total !== bloco.total;
@@ -1998,7 +2002,44 @@ function loadInterviewStats() {
 }
 
 function saveInterviewStats(blocos) {
-  saveResults({ date: new Date().toISOString(), blocos }, INTERVIEW_STORAGE_KEY);
+  saveResults({ date: new Date().toISOString(), blocos }, interviewModule().key());
+}
+
+/* ---------- Um motor, dois bancos ---------- */
+/* As telas do espelho (escolha da unidade, escolha dos blocos, rodada,
+   resultado) servem aos DOIS módulos que praticam texto de memória: o 04, com
+   as respostas de entrevista, e o 05, com o pitch do projeto em inglês e em
+   português. Muda o banco, a chave do histórico e três textos de tela —
+   nada mais. Duplicar as telas por módulo era o caminho curto. */
+const INTERVIEW_MODULES = {
+  interview: {
+    bank: () => INTERVIEW_QUESTIONS,
+    key: () => INTERVIEW_STORAGE_KEY,
+    etiqueta: "Your standard answers",
+    titulo: "Which answer are you practising?",
+    lead: prontas => `Each question holds its own blocks, and a round stays inside one answer. `
+        + `${prontas} of ${INTERVIEW_QUESTIONS.length} ${prontas === 1 ? "is" : "are"} written so far.`,
+    vazio: "No standard answer yet.",
+    vazioTag: "To write",
+  },
+  project: {
+    bank: () => PROJECT_UNITS,
+    key: () => PROJECT_STORAGE_KEY,
+    etiqueta: "Your project pitch",
+    titulo: "Which language are you practising?",
+    lead: () => "The same pitch in both languages, block by block. A technical interview "
+        + "often switches language halfway through, so each one is practised on its own.",
+    vazio: "Not written yet.",
+    vazioTag: "To write",
+  },
+};
+
+function interviewModule() {
+  return INTERVIEW_MODULES[state.interviewModule] || INTERVIEW_MODULES.interview;
+}
+
+function interviewBank() {
+  return interviewModule().bank();
 }
 
 /* ---------- A pergunta é a unidade ---------- */
@@ -2011,14 +2052,14 @@ function saveInterviewStats(blocos) {
    tela de unidade na tradução virou caminho morto e ainda criou um laço no botão
    de voltar. Aqui já se sabe o fim dessa história. */
 function interviewCurrentQuestion() {
-  const q = getInterviewQuestionById(state.interviewQuestionId);
-  return q && interviewIsMirror(q) ? q : getInterviewRound()[0];
+  const q = getInterviewQuestionById(state.interviewQuestionId, interviewBank());
+  return q && interviewIsMirror(q) ? q : getInterviewRound(interviewBank())[0];
 }
 
 /* Média de acerto dos blocos JÁ praticados da pergunta, por palavra — é o que o
    card da pergunta mostra. Mesma conta do transUnitProgress(). */
 function interviewQuestionProgress(questionId) {
-  const blocos = getInterviewBlocks(questionId);
+  const blocos = getInterviewBlocks(questionId, interviewBank());
   if (!blocos.length) return null;
   const stats = loadInterviewStats();
   let acertos = 0, total = 0, praticados = 0;
@@ -2032,7 +2073,15 @@ function interviewQuestionProgress(questionId) {
   return total ? { pct: interviewPct(acertos, total), praticados, blocos: blocos.length } : null;
 }
 
-function openInterviewQuestions() {
+/* `moduleId` troca o banco: "interview" (04) ou "project" (05). Trocar de
+   banco zera a unidade aberta, senão a pergunta de um módulo apareceria no
+   outro. */
+function openInterviewQuestions(moduleId) {
+  if (moduleId && INTERVIEW_MODULES[moduleId] && moduleId !== state.interviewModule) {
+    state.interviewModule = moduleId;
+    state.interviewQuestionId = null;
+    state.interviewBlockSelection = [];
+  }
   state.interviewResults = null;
   state.view = "interviewQuestions";
   render();
@@ -2040,9 +2089,9 @@ function openInterviewQuestions() {
 
 /* ---------- Escolha dos blocos ---------- */
 function openInterviewBlocks(questionId, preSelecionados) {
-  const q = getInterviewQuestionById(questionId);
+  const q = getInterviewQuestionById(questionId, interviewBank());
   if (q && interviewIsMirror(q)) state.interviewQuestionId = q.id;
-  const todos = getInterviewBlocks(interviewCurrentQuestion().id);
+  const todos = getInterviewBlocks(interviewCurrentQuestion().id, interviewBank());
   state.interviewBlockSelection = (preSelecionados || []).filter(k => todos.some(b => b.key === k));
   state.interviewResults = null;
   state.view = "interviewBlocks";
@@ -2058,7 +2107,7 @@ function toggleInterviewBlock(key) {
 
 function selectAllInterviewBlocks(marcar) {
   state.interviewBlockSelection = marcar
-    ? getInterviewBlocks(interviewCurrentQuestion().id).map(b => b.key)
+    ? getInterviewBlocks(interviewCurrentQuestion().id, interviewBank()).map(b => b.key)
     : [];
   render();
 }
@@ -2069,10 +2118,11 @@ function startInterviewRound(keys) {
   /* a chave diz de que pergunta o bloco é, então chamar com uma chave de outra
      pergunta já troca a unidade aberta — e o filtro abaixo garante que a rodada
      fica numa resposta só */
-  const primeiro = getInterviewBlockByKey(escolhidos[0]);
+  const primeiro = getInterviewBlockByKey(escolhidos[0], interviewBank());
   if (primeiro) state.interviewQuestionId = primeiro.q.id;
   const pergunta = interviewCurrentQuestion();
-  const blocos = getInterviewBlocks(pergunta.id).filter(b => escolhidos.indexOf(b.key) !== -1);
+  const blocos = getInterviewBlocks(pergunta.id, interviewBank())
+    .filter(b => escolhidos.indexOf(b.key) !== -1);
   if (!blocos.length) return openInterviewBlocks(pergunta.id);
   state.interviewBlockSelection = blocos.map(b => b.key);
   state.interviewRound = blocos;
@@ -2220,7 +2270,7 @@ function finishInterviewRound() {
   const stats = loadInterviewStats();
   const agora = new Date().toISOString();
   blocos.forEach(b => {
-    const bloco = getInterviewBlockByKey(b.key);
+    const bloco = getInterviewBlockByKey(b.key, interviewBank());
     stats[b.key] = {
       pct: b.pct, acertos: b.acertos, total: b.total, date: agora,
       stamp: bloco ? interviewBlockStamp(bloco) : "",
@@ -2282,39 +2332,86 @@ function renderInterviewLandingCard() {
   });
 }
 
+/* ---------- Landing: card do módulo 05 ---------- */
+/* O pitch do projeto, em inglês e em português. Mesmo motor do 04: o que muda
+   é o banco e a chave do histórico. */
+function renderProjectLandingCard() {
+  const detailsOpen = state.projectLandingDetailsOpen;
+  const stats = loadResults(PROJECT_STORAGE_KEY);
+  const gravado = stats && stats.blocos ? stats.blocos : {};
+  const idiomas = getInterviewRound(PROJECT_UNITS);
+  const blocos = getInterviewBlocks(null, PROJECT_UNITS);
+  const noPonto = blocos.filter(b => gravado[b.key] && gravado[b.key].pct === 100).length;
+
+  const details = detailsOpen ? `
+    <div class="info-box">
+      This is your own project pitch — the OEE pipeline — written out and practised block by
+      block, the same way as your interview answers: you write each block from memory and what
+      you type is compared with your text <strong>word by word</strong>.
+      <ul class="conv-pattern-list">
+        ${idiomas.map(u => `<li><strong>${escapeHtml(u.tag)}:</strong>
+          ${interviewTotalWords(u)} words in ${u.partes.length} blocks</li>`).join("")}
+      </ul>
+      <p style="margin:10px 0 0;">A technical interview often switches language halfway
+      through: the recruiter opens in English and the hiring manager carries on in Portuguese.
+      Same pitch, same numbers, two deliveries — so each language keeps its own score.</p>
+    </div>
+  ` : "";
+
+  const links = `
+    <button class="module-link" onclick="openInterviewQuestions('project')">Practise the pitch &rarr;</button>
+    <button class="module-link quiet" onclick="toggleProjectLandingDetails()">${detailsOpen ? "Hide details" : "How it works"}</button>
+  `;
+
+  return renderModuleCard({
+    num: "05",
+    kind: "Analytics Engineer prep",
+    title: "Your project, out loud",
+    text: `The OEE pipeline pitch in English and Portuguese: ${blocos.length} blocks${
+      noPonto ? ` — <strong>${noPonto} of ${blocos.length}</strong> coming out word for word` : ""}.`,
+    details,
+    links,
+  });
+}
+
+function toggleProjectLandingDetails() {
+  state.projectLandingDetailsOpen = !state.projectLandingDetailsOpen;
+  render();
+}
+
 /* ---------- Tela de escolha da pergunta ---------- */
 /* A grade das perguntas, no formato da grade de unidades do módulo de tradução:
    a que já tem resposta padrão abre; a que ainda não tem aparece em tracejado,
    como a unidade sem deck, e serve de roteiro do que falta escrever. */
 function renderInterviewQuestions() {
-  const prontas = getInterviewRound();
+  const mod = interviewModule();
+  const banco = interviewBank();
+  const prontas = getInterviewRound(banco);
 
   app.innerHTML = `
     <div class="card app-landing-card">
-      <span class="q-level">Your standard answers</span>
-      <h2>Which answer are you practising?</h2>
-      <p class="lead">Each question holds its own blocks, and a round stays inside one answer.
-      ${prontas.length} of ${INTERVIEW_QUESTIONS.length} ${prontas.length === 1 ? "is" : "are"}
-      written so far.</p>
+      <span class="q-level">${escapeHtml(mod.etiqueta)}</span>
+      <h2>${escapeHtml(mod.titulo)}</h2>
+      <p class="lead">${mod.lead(prontas.length)}</p>
 
       <div class="unit-grid">
-        ${INTERVIEW_QUESTIONS.map((q, n) => {
+        ${banco.map((q, n) => {
           const num = String(n + 1).padStart(2, "0");
           if (!interviewIsMirror(q)) {
             return `
               <article class="module-card empty" aria-disabled="true">
-                <div class="module-top"><span>${num}</span><span class="module-kind">To write</span></div>
+                <div class="module-top"><span>${num}</span><span class="module-kind">${escapeHtml(mod.vazioTag)}</span></div>
                 <h3>${escapeHtml(q.question)}</h3>
-                <p>No standard answer yet.</p>
+                <p>${escapeHtml(mod.vazio)}</p>
               </article>
             `;
           }
-          const blocos = getInterviewBlocks(q.id);
+          const blocos = getInterviewBlocks(q.id, banco);
           const prog = interviewQuestionProgress(q.id);
           return `
             <article class="module-card">
               <div class="module-top">
-                <span>${num}</span>
+                <span>${escapeHtml(q.tag)}</span>
                 <span class="module-kind">${blocos.length} ${blocos.length === 1 ? "block" : "blocks"}</span>
               </div>
               <h3>${escapeHtml(q.question)}</h3>
@@ -2342,7 +2439,7 @@ function renderInterviewBlocks() {
   const selecionados = state.interviewBlockSelection;
   const stats = loadInterviewStats();
   const pergunta = interviewCurrentQuestion();
-  const blocos = getInterviewBlocks(pergunta.id);
+  const blocos = getInterviewBlocks(pergunta.id, interviewBank());
   const totalSelecionado = blocos
     .filter(b => selecionados.indexOf(b.key) !== -1)
     .reduce((t, b) => t + b.total, 0);
@@ -2509,7 +2606,7 @@ function renderInterviewResults() {
   const pergunta = interviewCurrentQuestion();
   /* o próximo bloco a oferecer é o da MESMA resposta: mandar para o bloco 1 de
      outra pergunta no meio de uma resposta seria trocar de assunto */
-  const todos = getInterviewBlocks(pergunta.id);
+  const todos = getInterviewBlocks(pergunta.id, interviewBank());
   const praticados = r.blocos.map(b => b.key);
   const faltaPraticar = todos.filter(b => praticados.indexOf(b.key) === -1);
   const proximo = faltaPraticar.filter(b => !stats[b.key] || stats[b.key].pct < 100)[0];
