@@ -8,7 +8,7 @@ const fs = require("fs"), vm = require("vm"), path = require("path");
 
 const RAIZ = path.resolve(__dirname, "..");
 
-function carregar(arquivos = ["data.js", "data-conversation.js", "data-translate.js", "data-interview.js"]) {
+function carregar(arquivos = ["data.js", "data-conversation.js", "data-translate.js", "data-interview.js", "data-project.js"]) {
   const ctx = {};
   vm.createContext(ctx);
   arquivos.forEach(a => vm.runInContext(fs.readFileSync(path.join(RAIZ, "js", a), "utf8"), ctx, { filename: a }));
@@ -46,6 +46,7 @@ function carregar(arquivos = ["data.js", "data-conversation.js", "data-translate
     interviewBlockKey: typeof interviewBlockKey !== "undefined" ? interviewBlockKey : null,
     getInterviewBlocks: typeof getInterviewBlocks !== "undefined" ? getInterviewBlocks : null,
     interviewBlockStamp: typeof interviewBlockStamp !== "undefined" ? interviewBlockStamp : null,
+    PROJECT_UNITS: typeof PROJECT_UNITS !== "undefined" ? PROJECT_UNITS : null,
     getInterviewBlockByKey: typeof getInterviewBlockByKey !== "undefined" ? getInterviewBlockByKey : null,
   };`, ctx);
   return ctx.API;
@@ -117,7 +118,7 @@ function carregarApp() {
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);
-  ["data.js", "data-conversation.js", "data-translate.js", "data-interview.js", "app.js"].forEach(a =>
+  ["data.js", "data-conversation.js", "data-translate.js", "data-interview.js", "data-project.js", "app.js"].forEach(a =>
     vm.runInContext(fs.readFileSync(path.join(RAIZ, "js", a), "utf8"), ctx, { filename: a }));
   /* O "app" é o nó que as funções de render escrevem: devolvê-lo é o que
      permite conferir, em node, a PORCENTAGEM que a tela mostra — foi um erro
@@ -131,6 +132,7 @@ function carregarApp() {
     startTransRound, startTransRetry, finishTransRound, renderTransResults, renderTransDecks,
     loadTransDeckStats, saveTransDeckStats, openTransDecks,
     openInterviewQuestions, openInterviewBlocks, toggleInterviewBlock, selectAllInterviewBlocks,
+    interviewBank, interviewModule, renderProjectLandingCard, PROJECT_STORAGE_KEY,
     interviewCurrentQuestion, interviewQuestionProgress, renderInterviewQuestions,
     interviewBlockStamp, getInterviewBlockByKey,
     startInterviewRound, finishInterviewRound, interviewBlockScore, interviewPct,
