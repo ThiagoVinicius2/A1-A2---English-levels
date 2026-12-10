@@ -124,57 +124,46 @@ p.nota(`tradução: ${A.TRANS_CARDS.length} cartões em ${Object.keys(A.TRANS_DE
      com o que a pessoa escreve. Sem partes não há rodada;
    - soon:   ainda sem resposta padrão. Fica fora da rodada, e `pontos` é o
      roteiro do que essa resposta precisa cobrir. */
-/* Os DOIS bancos do motor do espelho passam pelas mesmas regras: o 04
-   (INTERVIEW_QUESTIONS) e o 05 (PROJECT_UNITS, o pitch do projeto em inglês e
-   em português). Banco novo que nascer já entra aqui. */
-const BANCOS = [
-  ["entrevista", A.INTERVIEW_QUESTIONS],
-  ["pitch", A.PROJECT_UNITS],
-];
-BANCOS.forEach(([nomeBanco, BANCO]) => {
 const idsEntrevista = {};
-p.ok(Array.isArray(BANCO) && BANCO.length > 0,
-     `${nomeBanco}: o banco existe e não está vazio`);
-(BANCO || []).forEach(q => {
-  p.ok(!idsEntrevista[q.id], `${nomeBanco} ${q.id}: id repetido`);
+p.ok(Array.isArray(A.INTERVIEW_QUESTIONS) && A.INTERVIEW_QUESTIONS.length > 0,
+     "INTERVIEW_QUESTIONS existe e não está vazio");
+(A.INTERVIEW_QUESTIONS || []).forEach(q => {
+  p.ok(!idsEntrevista[q.id], `entrevista ${q.id}: id repetido`);
   idsEntrevista[q.id] = true;
-  p.ok(q.kind === "mirror" || q.kind === "soon", `${nomeBanco} ${q.id}: kind precisa ser mirror ou soon (é "${q.kind}")`);
-  p.ok(typeof q.question === "string" && q.question.trim(), `${nomeBanco} ${q.id}: question vazia`);
-  p.ok(typeof q.tag === "string" && q.tag.trim(), `${nomeBanco} ${q.id}: tag vazia`);
-  p.ok(typeof q.porque === "string" && q.porque.trim().length > 40, `${nomeBanco} ${q.id}: porque curto demais`);
-  p.ok(typeof q.modelo === "string" && q.modelo.trim(), `${nomeBanco} ${q.id}: modelo vazio`);
-  p.ok(A.getInterviewQuestionById(q.id, BANCO) === q, `${nomeBanco} ${q.id}: getInterviewQuestionById não devolve a pergunta`);
+  p.ok(q.kind === "mirror" || q.kind === "soon", `entrevista ${q.id}: kind precisa ser mirror ou soon (é "${q.kind}")`);
+  p.ok(typeof q.question === "string" && q.question.trim(), `entrevista ${q.id}: question vazia`);
+  p.ok(typeof q.tag === "string" && q.tag.trim(), `entrevista ${q.id}: tag vazia`);
+  p.ok(typeof q.porque === "string" && q.porque.trim().length > 40, `entrevista ${q.id}: porque curto demais`);
+  p.ok(typeof q.modelo === "string" && q.modelo.trim(), `entrevista ${q.id}: modelo vazio`);
+  p.ok(A.getInterviewQuestionById(q.id) === q, `entrevista ${q.id}: getInterviewQuestionById não devolve a pergunta`);
 
   if (A.interviewIsMirror(q)) {
     /* A resposta vem em blocos temáticos, e o modelo é a emenda deles. */
     p.ok(Array.isArray(q.partes) && q.partes.length >= 2,
-         `${nomeBanco} ${q.id}: mirror precisa de partes[] (os blocos da resposta)`);
+         `entrevista ${q.id}: mirror precisa de partes[] (os blocos da resposta)`);
     (q.partes || []).forEach((parte, i) => {
       p.ok(typeof parte.topic === "string" && parte.topic.trim(),
-           `${nomeBanco} ${q.id} bloco ${i + 1}: topic vazio (é o que a tela mostra no lugar da deixa)`);
-      p.ok(typeof parte.en === "string" && parte.en.trim(), `${nomeBanco} ${q.id} bloco ${i + 1}: en vazio`);
-      p.ok(parte.pt === undefined, `${nomeBanco} ${q.id} bloco ${i + 1}: bloco não leva pt — a tela não dá deixa em português`);
+           `entrevista ${q.id} bloco ${i + 1}: topic vazio (é o que a tela mostra no lugar da deixa)`);
+      p.ok(typeof parte.en === "string" && parte.en.trim(), `entrevista ${q.id} bloco ${i + 1}: en vazio`);
+      p.ok(parte.pt === undefined, `entrevista ${q.id} bloco ${i + 1}: bloco não leva pt — a tela não dá deixa em português`);
       /* a mesma rede do módulo de tradução: nenhum bloco pode nascer
          reprovando a própria resposta */
       const propria = A.interviewCheckText(parte.en, parte.en);
       p.ok(propria.acertos === propria.total && propria.sobraram === 0,
-           `${nomeBanco} ${q.id} bloco ${i + 1}: a própria resposta não contou 100%`);
+           `entrevista ${q.id} bloco ${i + 1}: a própria resposta não contou 100%`);
       p.ok(A.gradeTransAnswer({ en: parte.en }, parte.en).level === "certo",
-           `${nomeBanco} ${q.id} bloco ${i + 1}: a própria resposta foi reprovada pelo corretor`);
+           `entrevista ${q.id} bloco ${i + 1}: a própria resposta foi reprovada pelo corretor`);
       const n = A.interviewWordCount(parte.en);
       /* A faixa é larga por baixo de propósito: o bloco de abertura é uma
          frase só ("the anchor"), e a graça dele é parar ali. */
-      /* O teto subiu de 80 para 95 com o módulo 05: o pitch do projeto é
-         técnico e os parágrafos dele são maiores que os de uma resposta de
-         entrevista. O piso continua em 8 por causa do bloco de uma frase. */
-      p.ok(n >= 8 && n <= 95,
-           `${nomeBanco} ${q.id} bloco ${i + 1}: ${n} palavras — fora da faixa que cabe numa tela (8 a 95)`);
+      p.ok(n >= 8 && n <= 80,
+           `entrevista ${q.id} bloco ${i + 1}: ${n} palavras — fora da faixa que cabe numa tela (8 a 80)`);
       /* A `funcao` aparece ANTES de escrever, então não pode entregar a
          resposta; a `dica` cita palavras em inglês de propósito e só aparece
          DEPOIS de conferir. */
       if (parte.funcao !== undefined) {
         p.ok(typeof parte.funcao === "string" && parte.funcao.trim(),
-             `${nomeBanco} ${q.id} bloco ${i + 1}: funcao vazia`);
+             `entrevista ${q.id} bloco ${i + 1}: funcao vazia`);
         const pal = A.transNormalize(parte.en).split(" ").filter(Boolean);
         const alvo = " " + A.transNormalize(parte.funcao) + " ";
         let vazou = "";
@@ -183,46 +172,45 @@ p.ok(Array.isArray(BANCO) && BANCO.length > 0,
           if (alvo.indexOf(" " + tri + " ") !== -1) vazou = tri;
         }
         p.ok(!vazou,
-             `${nomeBanco} ${q.id} bloco ${i + 1}: a funcao entrega a resposta ("${vazou}") e ela aparece antes de escrever`);
+             `entrevista ${q.id} bloco ${i + 1}: a funcao entrega a resposta ("${vazou}") e ela aparece antes de escrever`);
       }
       if (parte.dica !== undefined) {
         p.ok(typeof parte.dica === "string" && parte.dica.trim(),
-             `${nomeBanco} ${q.id} bloco ${i + 1}: dica vazia`);
+             `entrevista ${q.id} bloco ${i + 1}: dica vazia`);
       }
     });
     /* O modelo mostrado no fim TEM de ser a emenda dos blocos: editar um bloco
        e esquecer o modelo faria a tela ensinar uma resposta e cobrar outra. */
     const junta = t => String(t).replace(/\s+/g, " ").trim();
     p.ok(junta(q.partes.map(x => x.en).join(" ")) === junta(q.modelo),
-         `${nomeBanco} ${q.id}: o modelo não é a emenda dos blocos — editou um e esqueceu o outro?`);
+         `entrevista ${q.id}: o modelo não é a emenda dos blocos — editou um e esqueceu o outro?`);
     /* e a soma das palavras dos blocos é o denominador que a tela anuncia */
     p.ok(A.interviewTotalWords(q) === A.interviewCheckText(q.modelo, "").total,
-         `${nomeBanco} ${q.id}: a soma dos blocos (${A.interviewTotalWords(q)}) não bate com a resposta inteira`);
-    p.ok(q.pontos === undefined, `${nomeBanco} ${q.id}: mirror não usa pontos`);
+         `entrevista ${q.id}: a soma dos blocos (${A.interviewTotalWords(q)}) não bate com a resposta inteira`);
+    p.ok(q.pontos === undefined, `entrevista ${q.id}: mirror não usa pontos`);
     /* A pergunta é a unidade do módulo, então a chave do bloco tem de começar
        pelo id dela — é o que impede o histórico de duas respostas se misturar,
        a mesma razão da chave de deck ser prefixada pela unidade. */
-    const seus = A.getInterviewBlocks(q.id, BANCO);
+    const seus = A.getInterviewBlocks(q.id);
     p.ok(seus.length === q.partes.length && seus.every(b => b.key.indexOf(q.id + "-b") === 0),
-         `${nomeBanco} ${q.id}: getInterviewBlocks(id) devia devolver os ${q.partes.length} blocos dela, com a chave prefixada`);
+         `entrevista ${q.id}: getInterviewBlocks(id) devia devolver os ${q.partes.length} blocos dela, com a chave prefixada`);
   } else {
     /* Pergunta ainda sem resposta padrão: fica fora da rodada, e o que ela
        guarda é o material para escrever a resposta. */
     p.ok(Array.isArray(q.pontos) && q.pontos.length >= 3 && q.pontos.every(x => typeof x === "string" && x.trim()),
-         `${nomeBanco} ${q.id}: pontos precisa ter 3+ strings não vazias (é o roteiro para escrever a resposta)`);
-    p.ok(q.partes === undefined, `${nomeBanco} ${q.id}: soon não tem partes — se tem, o kind devia ser mirror`);
+         `entrevista ${q.id}: pontos precisa ter 3+ strings não vazias (é o roteiro para escrever a resposta)`);
+    p.ok(q.partes === undefined, `entrevista ${q.id}: soon não tem partes — se tem, o kind devia ser mirror`);
   }
 });
-const espelho = (BANCO || []).filter(A.interviewIsMirror);
-p.ok(A.getInterviewRound(BANCO).length === espelho.length,
-     `${nomeBanco}: a rodada é exatamente o conjunto das perguntas com resposta padrão`);
-p.ok(A.getInterviewRound(BANCO).every(A.interviewIsMirror),
-     `${nomeBanco}: nenhuma pergunta sem resposta padrão pode entrar na rodada`);
-p.ok(espelho.length >= 1, `${nomeBanco}: ao menos uma pergunta tem resposta padrão, senão não há rodada`);
-p.nota(`${nomeBanco}: ${(BANCO || []).length} perguntas — ${espelho.length} na rodada ` +
+const espelho = (A.INTERVIEW_QUESTIONS || []).filter(A.interviewIsMirror);
+p.ok(A.getInterviewRound().length === espelho.length,
+     "a rodada é exatamente o conjunto das perguntas com resposta padrão");
+p.ok(A.getInterviewRound().every(A.interviewIsMirror),
+     "nenhuma pergunta sem resposta padrão pode entrar na rodada");
+p.ok(espelho.length >= 1, "ao menos uma pergunta tem resposta padrão, senão não há rodada");
+p.nota(`entrevista: ${(A.INTERVIEW_QUESTIONS || []).length} perguntas — ${espelho.length} na rodada ` +
        `(${espelho.reduce((t, q) => t + A.interviewWordCount(q.modelo), 0)} palavras em ` +
        `${espelho.reduce((t, q) => t + q.partes.length, 0)} blocos), ` +
-       `${(BANCO || []).length - espelho.length} esperando a resposta padrão`);
-});
+       `${(A.INTERVIEW_QUESTIONS || []).length - espelho.length} esperando a resposta padrão`);
 
 p.fim();

@@ -1,4 +1,4 @@
-/* Smoke dos cinco módulos no Chromium, por file://.
+/* Smoke dos quatro módulos no Chromium, por file://.
    É o único teste que exercita o que só existe no navegador: o campo de
    digitação (foco e cursor), os onclick do HTML, o fundo decorativo fora do
    #app e, sobretudo, ERRO DE JS — foi assim que se descobriu que uma rodada
@@ -8,7 +8,7 @@
 const { chromium } = require("/opt/node22/lib/node_modules/playwright");
 const { carregar, criarPlacar, RAIZ } = require("./comum.js");
 const A = carregar();
-const p = criarPlacar("SMOKE DOS CINCO MÓDULOS");
+const p = criarPlacar("SMOKE DOS QUATRO MÓDULOS");
 
 (async () => {
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
@@ -46,7 +46,7 @@ const p = criarPlacar("SMOKE DOS CINCO MÓDULOS");
   }
 
   /* ---- a tela inicial tem os três cards e o fundo decorativo ---- */
-  p.ok((await page.locator(".module-card").count()) === 5, "a tela inicial mostra os cinco módulos");
+  p.ok((await page.locator(".module-card").count()) === 4, "a tela inicial mostra os quatro módulos");
   p.ok((await page.locator(".backdrop").count()) === 1, "o fundo decorativo está no ar");
   p.ok((await page.locator("#bg-stars > div").count()) > 0, "initBackdrop() preencheu as estrelas");
 
@@ -318,44 +318,8 @@ const p = criarPlacar("SMOKE DOS CINCO MÓDULOS");
   }
   p.nota(`entrevista: bloco 1 com ${b1.total - 1} de ${b1.total} palavras = ${esperadoBloco}%`);
 
-  /* ================= Módulo 05: o pitch do projeto ================= */
-  /* Mesmo motor do 04 com outro banco: o que o navegador precisa provar é que
-     a tela de escolha do IDIOMA abre, que a rodada do pitch anda e que a nota
-     dela vai para a chave do 05, não para a do 04. */
-  await page.goto("file://" + RAIZ + "/index.html");
-  /* o histórico da entrevista já existe aqui (a seção acima praticou um
-     bloco): o que o pitch não pode fazer é ENCOSTAR nele */
-  const entrevistaAntes = await page.evaluate(() => localStorage.getItem(INTERVIEW_STORAGE_KEY));
-  await page.click("button:has-text('Practise the pitch')");
-  await page.waitForSelector(".unit-grid");
-  const idiomasApp = A.getInterviewRound(A.PROJECT_UNITS);
-  p.ok((await page.locator("button.module-link:has-text('Open question')").count()) === idiomasApp.length,
-       `a grade do pitch abre os ${idiomasApp.length} idiomas`);
-  await page.locator("button.module-link:has-text('Open question')").first().click();
-  await page.waitForSelector(".trans-deck-list");
-  const blocosPitch = A.getInterviewBlocks(idiomasApp[0].id, A.PROJECT_UNITS);
-  p.ok((await page.locator(".trans-deck-option").count()) === blocosPitch.length,
-       `o idioma tem os seus ${blocosPitch.length} blocos`);
-  await page.locator(".trans-deck-option").first().click();
-  await page.waitForTimeout(60);
-  await page.click("button.btn.block:has-text('Start')");
-  await page.waitForSelector("#interview-input");
-  await page.fill("#interview-input", blocosPitch[0].parte.en);
-  await page.click("button:has-text('Check')");
-  await page.waitForTimeout(120);
-  await page.click("button:has-text('See results')");
-  await page.waitForTimeout(200);
-  p.ok((await page.locator("#app").innerText()).indexOf("100%") !== -1,
-       "escrevendo o bloco inteiro, o pitch dá 100%");
-  const gravadoPitch = await page.evaluate(() => localStorage.getItem(PROJECT_STORAGE_KEY));
-  p.ok(!!gravadoPitch && JSON.parse(gravadoPitch).blocos[blocosPitch[0].key].pct === 100,
-       "a nota do pitch foi para a chave do módulo 05");
-  p.ok((await page.evaluate(() => localStorage.getItem(INTERVIEW_STORAGE_KEY))) === entrevistaAntes,
-       "praticar o pitch não encostou no histórico da entrevista");
-  p.nota(`pitch: ${idiomasApp.map(u => u.tag).join(" e ")}, ${blocosPitch.length} blocos cada`);
-
   p.ok(errosJs.length === 0, `erros de JS: ${errosJs.join(" | ")}`);
-  if (!errosJs.length) p.nota("nenhum erro de JS nos cinco módulos");
+  if (!errosJs.length) p.nota("nenhum erro de JS nos quatro módulos");
   await browser.close();
   p.fim();
 })();
