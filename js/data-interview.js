@@ -220,7 +220,14 @@ const INTERVIEW_QUESTIONS = [
 
      A ordem aqui também é a tática: o problema só pesa depois do contexto, o
      número só vale depois do que foi construído, e o passo seguinte é o que
-     mostra que ele sabe onde a rotina ainda não chegou. */
+     mostra que ele sabe onde a rotina ainda não chegou.
+
+     **Esta pergunta tem DOIS projetos**, e por isso os blocos declaram o
+     `grupo`: "The data routine" (a automação da rotina do time) e "The OEE
+     pipeline" (o pipeline de OEE, que já foi um módulo 05 separado e voltou
+     para cá, que é onde ele é perguntado). Na entrevista cai uma pergunta só
+     e ele escolhe o projeto que serve; aqui os dois ficam lado a lado, cada
+     um com os seus blocos e a sua nota. */
   { id: "i-3",
     kind: "mirror",
     tag: "Project story",
@@ -230,6 +237,7 @@ const INTERVIEW_QUESTIONS = [
           + "resultado com número e o passo seguinte.",
     partes: [
       { topic: "What the routine was",
+        grupo: "The data routine",
         funcao: "Situar em duas frases: de quem era a rotina e de onde vinham os dados. "
               + "Contexto curto, para o problema do bloco seguinte ter onde cair.",
         dica: "Comece devagar: é a abertura, e a pessoa ainda está se situando. Duas frases e "
@@ -237,6 +245,7 @@ const INTERVIEW_QUESTIONS = [
         en: "Sure. The project was a data routine for my own team. The data comes from an "
           + "internal system." },
       { topic: "The real problem",
+        grupo: "The data routine",
         funcao: "Dizer o problema óbvio (o tempo) e então descartá-lo pelo problema real: o "
               + "resultado mudava conforme quem fazia. É o bloco que mostra que você enxerga "
               + "além do cronômetro.",
@@ -246,6 +255,7 @@ const INTERVIEW_QUESTIONS = [
           + "was not the main problem. The real problem was that the result changed depending "
           + "on who did it. The validation rules were only in people's heads." },
       { topic: "What you built",
+        grupo: "The data routine",
         funcao: "Contar a solução em passos, na ordem em que ela roda, e fechar com a frase "
               + "que explica o ganho de verdade: a regra saiu da cabeça das pessoas e virou "
               + "código.",
@@ -256,6 +266,7 @@ const INTERVIEW_QUESTIONS = [
           + "Then it saves the data in the format we need for analysis. Now the rules are in "
           + "the code, not in people's heads." },
       { topic: "The result, and what matters most",
+        grupo: "The data routine",
         funcao: "Dar o número e, logo depois, dizer que o número não é o principal. Quem "
               + "entrega só a economia de tempo parece eficiente; quem entrega a confiança no "
               + "dado parece engenheiro.",
@@ -266,6 +277,7 @@ const INTERVIEW_QUESTIONS = [
           + "is different: now the result is the same every time. We don't have two versions "
           + "of the same number anymore." },
       { topic: "The next step",
+        grupo: "The data routine",
         funcao: "Fechar mostrando que você sabe onde a rotina ainda não chegou, e que já foi "
               + "atrás disso por conta própria. É o mesmo movimento do bloco da ponte da "
               + "pergunta das ferramentas.",
@@ -274,8 +286,59 @@ const INTERVIEW_QUESTIONS = [
         en: "The next step for this routine is orchestration. I practised that in a personal "
           + "project: a pipeline with Airflow, idempotent DAGs and annual backfill, running "
           + "in Docker." },
+      { topic: "Problem",
+        grupo: "The OEE pipeline",
+        funcao: "Dizer o que o pipeline resolve e qual indicador ele entrega, e fechar com a "
+              + "sua credencial de chão de fábrica — é ela que explica por que você escolheu "
+              + "este problema.",
+        dica: "“OEE” se soletra (ou-i-i) e “VW” também (vi-dâbliu). A "
+            + "pergunta do meio é retórica: pausa depois dela.",
+        en: "I built a pipeline that turns raw factory data into OEE, the main efficiency KPI "
+          + "in manufacturing. The question: which machine to fix first, and which stop "
+          + "reason loses the most time? I worked ten years in plants like VW and Bosch, so "
+          + "this is the tool I needed back then." },
+      { topic: "Architecture",
+        grupo: "The OEE pipeline",
+        funcao: "A pilha inteira numa frase e a honestidade sobre o dado, dita por você antes "
+              + "que perguntem. Duas frases, sem alongar — a arquitetura não é o que decide "
+              + "esta pergunta.",
+        dica: "“dbt” se soletra (di-bi-ti) e “DuckDB” é duck-di-bi. A "
+            + "última frase é a que importa: diga-a sem pressa.",
+        en: "Python loads the data, DuckDB is the warehouse, dbt does the modeling and tests, "
+          + "and Qlik is the dashboard. The data is synthetic, but the logic is real." },
+      { topic: "Modeling",
+        grupo: "The OEE pipeline",
+        funcao: "A decisão técnica e o erro que ela evita. É o bloco que o entrevistador usa "
+              + "para medir se você entende grão — nunca pare antes da segunda frase.",
+        dica: "“grain” e “join” são as palavras que ele está esperando: "
+            + "diga-as com clareza.",
+        en: "I used a star schema with two fact tables, production and downtime, because they "
+          + "have different grains. I aggregate downtime per run before the join, so the "
+          + "numbers are not duplicated." },
+      { topic: "Tests",
+        grupo: "The OEE pipeline",
+        funcao: "Mostrar que o número é confiável por construção: quantos testes, e o que "
+              + "acontece quando um falha. É o bloco mais curto e o que mais separa analista "
+              + "de engenheiro.",
+        dica: "Duas frases, ritmo firme, sem enfeite. O número abre o bloco, então diga-o "
+            + "devagar.",
+        en: "There are 24 dbt tests. If one fails, the build stops, so the dashboard only "
+          + "shows tested numbers." },
+      { topic: "Result",
+        grupo: "The OEE pipeline",
+        funcao: "Fechar com o número que leva a uma ação e com o passo seguinte — o passo "
+              + "seguinte não é falta, é o que mostra que você sabe o que um sistema de "
+              + "verdade exigiria.",
+        dica: "São dois números: separe-os. E o fecho é a última frase — depois dela, "
+            + "silêncio.",
+        en: "The plant OEE is 70.6%, and two machines are around 60%, so they are the first "
+          + "targets. Next, I would move it to BigQuery with incremental models." },
     ],
-    modelo: "Sure. The project was a data routine for my own team. The data comes from an "
+    /* Uma resposta POR PROJETO, na ordem dos grupos acima. A pergunta tem
+       dois projetos, então não existe "a resposta inteira" — existe uma por
+       projeto, e o validador confere cada uma contra os blocos dela. */
+    modelo: [
+      "Sure. The project was a data routine for my own team. The data comes from an "
           + "internal system.\n\n"
           + "It was a manual process, and it took about four hours every week. But the time "
           + "was not the main problem. The real problem was that the result changed depending "
@@ -290,7 +353,22 @@ const INTERVIEW_QUESTIONS = [
           + "of the same number anymore.\n\n"
           + "The next step for this routine is orchestration. I practised that in a personal "
           + "project: a pipeline with Airflow, idempotent DAGs and annual backfill, running "
-          + "in Docker." },
+          + "in Docker.",
+      "I built a pipeline that turns raw factory data into OEE, the main efficiency KPI "
+          + "in manufacturing. The question: which machine to fix first, and which stop "
+          + "reason loses the most time? I worked ten years in plants like VW and Bosch, "
+          + "so this is the tool I needed back then.\n\n"
+          + "Python loads the data, DuckDB is the warehouse, dbt does the modeling and "
+          + "tests, and Qlik is the dashboard. The data is synthetic, but the logic is "
+          + "real.\n\n"
+          + "I used a star schema with two fact tables, production and downtime, because "
+          + "they have different grains. I aggregate downtime per run before the join, so "
+          + "the numbers are not duplicated.\n\n"
+          + "There are 24 dbt tests. If one fails, the build stops, so the dashboard only "
+          + "shows tested numbers.\n\n"
+          + "The plant OEE is 70.6%, and two machines are around 60%, so they are the "
+          + "first targets. Next, I would move it to BigQuery with incremental models.",
+    ] },
 
   /* ---- Pergunta 4: resposta-espelho ----
      A pergunta das ferramentas da vaga, agora na forma em que ela é feita de
@@ -480,11 +558,33 @@ function interviewBlockKey(q, i) {
    redes de teste percorrem); com o id de uma pergunta, só os dela — a pergunta
    é a unidade do módulo, como a unidade é a do módulo de tradução, e cada tela
    trabalha dentro de uma só. */
+/* Os GRUPOS de uma pergunta, na ordem em que aparecem nos blocos. Pergunta
+   comum tem um grupo só, sem nome (""); a do projeto tem dois, um por projeto.
+   É o que permite uma pergunta carregar duas respostas alternativas sem virar
+   duas perguntas na grade: na entrevista cai uma pergunta só, e quem escolhe o
+   projeto é quem responde. */
+function interviewGroups(q) {
+  const nomes = [];
+  ((q && q.partes) || []).forEach(parte => {
+    const g = parte.grupo || "";
+    if (nomes.indexOf(g) === -1) nomes.push(g);
+  });
+  return nomes;
+}
+
+/* A resposta de um grupo: com dois projetos o `modelo` é uma lista, uma
+   resposta por grupo, na mesma ordem. */
+function interviewGroupModel(q, grupo) {
+  const i = interviewGroups(q).indexOf(grupo || "");
+  return Array.isArray(q.modelo) ? q.modelo[i] : q.modelo;
+}
+
 function getInterviewBlocks(questionId) {
   const blocos = [];
   getInterviewRound().filter(q => !questionId || q.id === questionId).forEach(q => {
     q.partes.forEach((parte, i) => {
-      blocos.push({ key: interviewBlockKey(q, i), q, i, parte, total: interviewPartTotal(parte) });
+      blocos.push({ key: interviewBlockKey(q, i), q, i, parte, grupo: parte.grupo || "",
+                    total: interviewPartTotal(parte) });
     });
   });
   return blocos;

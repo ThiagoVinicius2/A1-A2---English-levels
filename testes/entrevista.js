@@ -293,4 +293,42 @@ const trocado = { total: bA.total, parte: { en: A.interviewCheckText(bA.parte.en
 p.ok(A.interviewBlockStamp(trocado) !== A.interviewBlockStamp(bA),
      "trocar uma palavra muda a marca");
 
+/* ---- 10. uma pergunta com DOIS projetos ---- */
+/* A pergunta do projeto carrega duas respostas alternativas: na entrevista cai
+   uma pergunta só e o dono escolhe o projeto que serve. Elas convivem dentro
+   da mesma unidade, cada uma com os seus blocos — o que não pode é uma invadir
+   a outra. */
+const comDoisProjetos = perguntas.filter(q => A.interviewGroups(q).length > 1)[0];
+if (comDoisProjetos) {
+  const gs = A.interviewGroups(comDoisProjetos);
+  const todosDela = A.getInterviewBlocks(comDoisProjetos.id);
+  const g1 = todosDela.filter(b => b.grupo === gs[0]);
+  const g2 = todosDela.filter(b => b.grupo === gs[1]);
+  p.ok(g1.length >= 2 && g2.length >= 2, `os dois projetos têm blocos (${g1.length} e ${g2.length})`);
+  p.ok(Array.isArray(comDoisProjetos.modelo) && comDoisProjetos.modelo.length === gs.length,
+       "com dois projetos, o modelo é uma resposta por projeto");
+
+  /* a tela de escolha separa os dois, com o nome de cada um */
+  P.openInterviewBlocks(comDoisProjetos.id);
+  const telaDois = P.telaHtml();
+  gs.forEach(g => p.ok(telaDois.indexOf(g) !== -1, `a escolha mostra o projeto "${g}"`));
+  todosDela.forEach(b => p.ok(telaDois.indexOf(b.parte.topic) !== -1,
+       `a escolha lista "${b.parte.topic}", dos dois projetos`));
+
+  /* a rodada diz em QUAL projeto você está — senão o tópico sozinho ("Tests")
+     não diz de qual história ele é */
+  P.startInterviewRound([g2[0].key]);
+  p.ok(P.telaHtml().indexOf(gs[1]) !== -1, "a tela do bloco mostra de que projeto ele é");
+
+  /* e o "próximo bloco" fica no mesmo projeto */
+  P.campo("interview-input").value = g2[0].parte.en;
+  P.submitInterviewBlock();
+  P.nextInterviewBlock();
+  const telaFim = P.telaHtml();
+  p.ok(telaFim.indexOf(`Next block — ${g2[1].parte.topic}`) !== -1,
+       "o próximo bloco oferecido é do mesmo projeto");
+  g1.forEach(b => p.ok(telaFim.indexOf(`Next block — ${b.parte.topic}`) === -1,
+       "o resultado não manda para o bloco do outro projeto"));
+}
+
 p.fim();

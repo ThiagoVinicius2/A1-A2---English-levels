@@ -134,7 +134,12 @@ p.ok(Array.isArray(A.INTERVIEW_QUESTIONS) && A.INTERVIEW_QUESTIONS.length > 0,
   p.ok(typeof q.question === "string" && q.question.trim(), `entrevista ${q.id}: question vazia`);
   p.ok(typeof q.tag === "string" && q.tag.trim(), `entrevista ${q.id}: tag vazia`);
   p.ok(typeof q.porque === "string" && q.porque.trim().length > 40, `entrevista ${q.id}: porque curto demais`);
-  p.ok(typeof q.modelo === "string" && q.modelo.trim(), `entrevista ${q.id}: modelo vazio`);
+  /* O modelo é a resposta inteira. Pergunta com DOIS projetos não tem "a
+     resposta": tem uma por projeto, e aí o modelo é uma lista na ordem dos
+     grupos. */
+  const modelos = Array.isArray(q.modelo) ? q.modelo : [q.modelo];
+  p.ok(modelos.length > 0 && modelos.every(m => typeof m === "string" && m.trim()),
+       `entrevista ${q.id}: modelo vazio`);
   p.ok(A.getInterviewQuestionById(q.id) === q, `entrevista ${q.id}: getInterviewQuestionById não devolve a pergunta`);
 
   if (A.interviewIsMirror(q)) {
@@ -179,14 +184,27 @@ p.ok(Array.isArray(A.INTERVIEW_QUESTIONS) && A.INTERVIEW_QUESTIONS.length > 0,
              `entrevista ${q.id} bloco ${i + 1}: dica vazia`);
       }
     });
-    /* O modelo mostrado no fim TEM de ser a emenda dos blocos: editar um bloco
-       e esquecer o modelo faria a tela ensinar uma resposta e cobrar outra. */
+    /* O modelo de cada projeto TEM de ser a emenda dos blocos DELE: editar um
+       bloco e esquecer o modelo faria a tela ensinar uma resposta e cobrar
+       outra. Com um projeto só, a regra é a de sempre. */
     const junta = t => String(t).replace(/\s+/g, " ").trim();
-    p.ok(junta(q.partes.map(x => x.en).join(" ")) === junta(q.modelo),
-         `entrevista ${q.id}: o modelo não é a emenda dos blocos — editou um e esqueceu o outro?`);
+    const grupos = A.interviewGroups(q);
+    p.ok(grupos.length === modelos.length,
+         `entrevista ${q.id}: são ${grupos.length} projeto(s) e ${modelos.length} modelo(s) — um não tem resposta`);
+    grupos.forEach(grupo => {
+      const seus = q.partes.filter(x => (x.grupo || "") === grupo);
+      p.ok(seus.length >= 2, `entrevista ${q.id}: o projeto "${grupo}" tem menos de dois blocos`);
+      p.ok(junta(seus.map(x => x.en).join(" ")) === junta(A.interviewGroupModel(q, grupo)),
+           `entrevista ${q.id} / "${grupo}": o modelo não é a emenda dos blocos — editou um e esqueceu o outro?`);
+      /* os blocos de um projeto ficam JUNTOS: a tela os lista em sequência, e
+         intercalar dois projetos embaralharia as duas histórias */
+      const indices = q.partes.map((x, k) => [(x.grupo || ""), k]).filter(([g]) => g === grupo).map(([, k]) => k);
+      p.ok(indices[indices.length - 1] - indices[0] === indices.length - 1,
+           `entrevista ${q.id}: os blocos do projeto "${grupo}" não estão em sequência`);
+    });
     /* e a soma das palavras dos blocos é o denominador que a tela anuncia */
-    p.ok(A.interviewTotalWords(q) === A.interviewCheckText(q.modelo, "").total,
-         `entrevista ${q.id}: a soma dos blocos (${A.interviewTotalWords(q)}) não bate com a resposta inteira`);
+    p.ok(A.interviewTotalWords(q) === modelos.reduce((t, m) => t + A.interviewCheckText(m, "").total, 0),
+         `entrevista ${q.id}: a soma dos blocos (${A.interviewTotalWords(q)}) não bate com as respostas`);
     p.ok(q.pontos === undefined, `entrevista ${q.id}: mirror não usa pontos`);
     /* A pergunta é a unidade do módulo, então a chave do bloco tem de começar
        pelo id dela — é o que impede o histórico de duas respostas se misturar,
@@ -209,7 +227,7 @@ p.ok(A.getInterviewRound().every(A.interviewIsMirror),
      "nenhuma pergunta sem resposta padrão pode entrar na rodada");
 p.ok(espelho.length >= 1, "ao menos uma pergunta tem resposta padrão, senão não há rodada");
 p.nota(`entrevista: ${(A.INTERVIEW_QUESTIONS || []).length} perguntas — ${espelho.length} na rodada ` +
-       `(${espelho.reduce((t, q) => t + A.interviewWordCount(q.modelo), 0)} palavras em ` +
+       `(${espelho.reduce((t, q) => t + A.interviewTotalWords(q), 0)} palavras em ` +
        `${espelho.reduce((t, q) => t + q.partes.length, 0)} blocos), ` +
        `${(A.INTERVIEW_QUESTIONS || []).length - espelho.length} esperando a resposta padrão`);
 
