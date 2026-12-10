@@ -46,6 +46,8 @@ function carregar(arquivos = ["data.js", "data-conversation.js", "data-translate
     interviewBlockKey: typeof interviewBlockKey !== "undefined" ? interviewBlockKey : null,
     getInterviewBlocks: typeof getInterviewBlocks !== "undefined" ? getInterviewBlocks : null,
     interviewBlockStamp: typeof interviewBlockStamp !== "undefined" ? interviewBlockStamp : null,
+    interviewGroups: typeof interviewGroups !== "undefined" ? interviewGroups : null,
+    interviewGroupModel: typeof interviewGroupModel !== "undefined" ? interviewGroupModel : null,
     getInterviewBlockByKey: typeof getInterviewBlockByKey !== "undefined" ? getInterviewBlockByKey : null,
   };`, ctx);
   return ctx.API;

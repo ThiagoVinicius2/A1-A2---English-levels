@@ -2252,7 +2252,8 @@ function renderInterviewLandingCard() {
       screen keeps your last score for each.
       <ul class="conv-pattern-list">
         ${prontas.map(q => `<li><strong>${escapeHtml(q.tag)}:</strong> ${escapeHtml(q.question)}
-          — ${interviewTotalWords(q)} words in ${q.partes.length} blocks</li>`).join("")}
+          — ${interviewTotalWords(q)} words in ${q.partes.length} blocks${
+            interviewGroups(q).length > 1 ? `, ${interviewGroups(q).length} projects` : ""}</li>`).join("")}
       </ul>
       ${faltam.length ? `
         <p style="margin:10px 0 0;"><strong>${faltam.length} still waiting for your standard
@@ -2352,16 +2353,20 @@ function renderInterviewBlocks() {
     <div class="card">
       <span class="q-level">${escapeHtml(pergunta.tag)} &middot; ${escapeHtml(pergunta.question)}</span>
       <h2>Which block do you want to practise?</h2>
-      <p class="lead">Each block is one topic of this answer — ${interviewTotalWords(pergunta)} words
+      <p class="lead">${interviewGroups(pergunta).length > 1
+        ? `Two projects for this question — pick the one you want to tell. ${interviewGroups(pergunta).length === 2 ? "Each" : "Every"} one has its own blocks and its own score.`
+        : "Each block is one topic of this answer."} ${interviewTotalWords(pergunta)} words
       in ${blocos.length} blocks. Write it from memory, and what you type is compared with your
       answer word by word.</p>
       <p class="trans-deck-legend">The percentage on the right is how much of that block came out the
       last time you practised it. <strong>Take one block to 100% before moving to the next</strong>;
       pick more than one when you want to chain them.</p>
 
-      ${perguntas.map(q => `
+      ${perguntas.map(q => interviewGroups(q).map(grupo => `
+        ${grupo ? `<div class="section-title">${escapeHtml(grupo)}</div>` : ""}
         <div class="trans-deck-list">
-          ${q.partes.map((parte, i) => {
+          ${q.partes.map((parte, i) => [parte, i]).filter(([parte]) => (parte.grupo || "") === grupo)
+            .map(([parte, i]) => {
             const key = interviewBlockKey(q, i);
             const marcado = selecionados.indexOf(key) !== -1;
             const stat = stats[key];
@@ -2381,7 +2386,7 @@ function renderInterviewBlocks() {
             `;
           }).join("")}
         </div>
-      `).join("")}
+      `).join("")).join("")}
 
       <div class="actions">
         <button class="btn secondary" onclick="selectAllInterviewBlocks(true)">Select all</button>
@@ -2447,7 +2452,8 @@ function renderInterview() {
         </div>
       ` : ""}
 
-      <span class="q-level">${escapeHtml(q.tag)} &middot; ${escapeHtml(q.question)}</span>
+      <span class="q-level">${escapeHtml(q.tag)} &middot; ${escapeHtml(
+        parte.grupo || q.question)}</span>
       <div class="q-prompt">${escapeHtml(parte.topic)}</div>
       ${revelada ? "" : `<p class="interview-why">${bloco.total} words. ${escapeHtml(parte.funcao || q.porque)}</p>`}
 
@@ -2509,7 +2515,11 @@ function renderInterviewResults() {
   const pergunta = interviewCurrentQuestion();
   /* o próximo bloco a oferecer é o da MESMA resposta: mandar para o bloco 1 de
      outra pergunta no meio de uma resposta seria trocar de assunto */
-  const todos = getInterviewBlocks(pergunta.id);
+  /* O próximo bloco oferecido é o da mesma resposta E do mesmo projeto: numa
+     pergunta com dois projetos, mandar para o bloco 1 do outro no meio de um
+     seria trocar de história. */
+  const grupoAtual = r.blocos.length ? (getInterviewBlockByKey(r.blocos[0].key) || {}).grupo : "";
+  const todos = getInterviewBlocks(pergunta.id).filter(b => (b.grupo || "") === (grupoAtual || ""));
   const praticados = r.blocos.map(b => b.key);
   const faltaPraticar = todos.filter(b => praticados.indexOf(b.key) === -1);
   const proximo = faltaPraticar.filter(b => !stats[b.key] || stats[b.key].pct < 100)[0];

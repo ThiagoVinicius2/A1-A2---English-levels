@@ -583,6 +583,31 @@ entrevistador).
   Pergunta ainda sem resposta padrão aparece em tracejado, com **"No standard
   answer yet"** — é o mesmo estado do "No decks yet", e serve de roteiro do que
   falta escrever.
+### Uma pergunta pode ter DOIS projetos
+
+A pergunta 3 ("Walk me through a recent project.") carrega duas respostas: a
+rotina de dados e o pipeline de OEE. Na entrevista cai uma pergunta só e o dono
+escolhe o projeto que serve, então os dois ficam **dentro da mesma pergunta** —
+duas perguntas na grade seriam dois cards com o mesmo enunciado.
+
+- **Cada bloco declara o seu `grupo`** (`"The data routine"`, `"The OEE
+  pipeline"`), e `interviewGroups(q)` devolve os grupos na ordem em que eles
+  aparecem. Pergunta de um projeto só não declara nada: o grupo dela é `""`.
+- **O `modelo` vira uma LISTA, uma resposta por projeto**, na ordem dos grupos.
+  Com dois projetos não existe "a resposta inteira", e fingir que existe seria
+  guardar duas histórias emendadas como se fossem uma. `interviewGroupModel(q,
+  grupo)` é quem lê a certa; o validador confere **cada** modelo contra os
+  blocos do seu grupo.
+- **Os blocos de um projeto ficam em sequência** — o validador trava isso.
+  Intercalar dois projetos embaralharia as duas histórias na tela de escolha.
+- **A tela do bloco mostra o PROJETO no lugar do enunciado.** "Tests" sozinho
+  não diz de qual das duas histórias aquele bloco é.
+- **O "Next block" do resultado fica no mesmo projeto.** Mandar para o bloco 1
+  do outro no meio de um seria trocar de história — é a mesma regra que impede
+  pular de uma pergunta para outra.
+- O pipeline de OEE **já foi um módulo 05 separado** e voltou para cá, na
+  versão curta, que é onde ele é de fato perguntado.
+
 - **O número de blocos é da resposta, não uma tabela.** A pergunta 1 tem
   quatro blocos, a 2 tem quatro, a 3 tem cinco e a 4 tem seis. Nas três últimas o corte
   é o parágrafo em que a resposta foi escrita (na 4 o dono já os entregou
@@ -679,8 +704,8 @@ são os `pontos`, que agora servem de roteiro de escrita, não de nota.
 - **Não cadastre `accept` com outra formulação**, pelo mesmo motivo.
 - O validador confere que cada bloco conta 100% de si mesmo, que nenhum tem
   campo `pt`, que o bloco cabe numa tela (8 a 80 palavras), que a `funcao` não
-  entrega a resposta, que o `modelo` é a emenda dos blocos e que a soma deles é
-  o total que a tela anuncia.
+  entrega a resposta, que o `modelo` de cada projeto é a emenda dos blocos dele
+  e que a soma deles é o total que a tela anuncia.
 
 ### A nota e o histórico
 
@@ -782,7 +807,9 @@ exatamente essa diferença que escondia o bug dos 11%.
   bloco de outra, "Select all" marca só os da pergunta aberta, uma rodada
   chamada com chaves de duas respostas fica na primeira, o "Next block" nunca
   aponta para outra resposta e praticar a segunda não apaga o histórico da
-  primeira. **A marca do texto:** a nota de um bloco reescrito some sozinha, a
+  primeira. **Dois projetos na mesma pergunta:** a escolha mostra os dois com o
+  nome de cada um, a tela do bloco diz de que projeto ele é, e o "Next block"
+  nunca atravessa para o outro projeto. **A marca do texto:** a nota de um bloco reescrito some sozinha, a
   dos outros fica, chave de bloco que não existe mais sai, a nota gravada hoje
   nasce com marca, mexer só na pontuação não apaga nada e trocar uma palavra
   apaga. As palavras dos blocos somam a resposta inteira O teste ainda registra **por que** a régua é por
