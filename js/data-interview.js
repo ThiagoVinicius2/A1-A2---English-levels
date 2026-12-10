@@ -427,18 +427,8 @@ function interviewIsMirror(q) {
 /* A rodada é só o que tem resposta padrão. As `soon` aparecem na tela inicial
    como o que ainda falta escrever, nunca como exercício: sem resposta não há
    o que espelhar, e cobrar uma resposta livre seria outro módulo. */
-/* O MOTOR é um só e o BANCO é trocável. O módulo 04 (entrevista) passa o
-   INTERVIEW_QUESTIONS, que é o padrão, e o 05 (o pitch do projeto) passa o
-   PROJECT_UNITS do js/data-project.js — mesma forma, mesmas regras, mesmas
-   telas. Duplicar o motor por módulo seria o caminho curto e a próxima
-   divergência a consertar; é a mesma decisão que faz três módulos usarem o
-   corretor do js/data-translate.js. */
-function interviewDefaultBank() {
-  return INTERVIEW_QUESTIONS;
-}
-
-function getInterviewRound(bank) {
-  return (bank || interviewDefaultBank()).filter(interviewIsMirror);
+function getInterviewRound() {
+  return INTERVIEW_QUESTIONS.filter(interviewIsMirror);
 }
 
 /* Confere a resposta inteira contra a padrão, palavra por palavra. Quem
@@ -490,9 +480,9 @@ function interviewBlockKey(q, i) {
    redes de teste percorrem); com o id de uma pergunta, só os dela — a pergunta
    é a unidade do módulo, como a unidade é a do módulo de tradução, e cada tela
    trabalha dentro de uma só. */
-function getInterviewBlocks(questionId, bank) {
+function getInterviewBlocks(questionId) {
   const blocos = [];
-  getInterviewRound(bank).filter(q => !questionId || q.id === questionId).forEach(q => {
+  getInterviewRound().filter(q => !questionId || q.id === questionId).forEach(q => {
     q.partes.forEach((parte, i) => {
       blocos.push({ key: interviewBlockKey(q, i), q, i, parte, total: interviewPartTotal(parte) });
     });
@@ -513,8 +503,8 @@ function interviewBlockStamp(bloco) {
   return bloco.total + "-" + h;
 }
 
-function getInterviewBlockByKey(key, bank) {
-  return getInterviewBlocks(null, bank).filter(b => b.key === key)[0] || null;
+function getInterviewBlockByKey(key) {
+  return getInterviewBlocks().filter(b => b.key === key)[0] || null;
 }
 
 /* Quantas palavras tem um texto. Serve para a tela inicial dizer o tamanho da
@@ -523,6 +513,6 @@ function interviewWordCount(texto) {
   return String(texto || "").trim().split(/\s+/).filter(Boolean).length;
 }
 
-function getInterviewQuestionById(id, bank) {
-  return (bank || interviewDefaultBank()).filter(q => q.id === id)[0] || null;
+function getInterviewQuestionById(id) {
+  return INTERVIEW_QUESTIONS.filter(q => q.id === id)[0] || null;
 }

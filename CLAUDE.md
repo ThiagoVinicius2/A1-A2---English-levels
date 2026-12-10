@@ -1,22 +1,20 @@
 # Fluent Data — inglês A1-A2 para quem trabalha com Dados
 
 Site estático (HTML + CSS + JS puro, sem build e sem dependências) publicado
-pelo GitHub Pages a partir da branch `main`. São cinco módulos:
+pelo GitHub Pages a partir da branch `main`. São quatro módulos independentes:
 
 - **Teste A1-A2** — `js/data.js` (`TEST_QUESTIONS`, `PRACTICE_QUESTIONS`, `CATEGORIES`)
 - **Erros da Conversa Real** — `js/data-conversation.js`, um módulo refeito a cada
   rodada de feedback da aula de conversação, com os erros reais daquela conversa
 - **Do Português para o Inglês** — `js/data-translate.js`: mostra a frase em
   português e a pessoa **digita** o equivalente em inglês
-- **Job Interview** — `js/data-interview.js`, as respostas padrão do dono para
-  as perguntas de entrevista, praticadas bloco a bloco até saírem de memória
-- **Analytics Engineer prep** — `js/data-project.js`, o pitch do projeto dele
-  (o pipeline de OEE) em **inglês e em português**. Usa o MESMO motor do módulo
-  04, com outro banco
+- **Job Interview** — `js/data-interview.js`, perguntas de entrevista em inglês
+  com a **resposta aberta**, escrita por inteiro; é o único módulo **sem
+  gabarito**, e a nota sai do checklist que a própria pessoa marca
 
-`js/app.js` tem todo o estado e a renderização dos cinco; `index.html` só carrega
-os seis scripts na ordem data → data-conversation → data-translate →
-data-interview → data-project → app.
+`js/app.js` tem todo o estado e a renderização dos quatro; `index.html` só carrega
+os cinco scripts na ordem data → data-conversation → data-translate →
+data-interview → app.
 
 ## Fluxo de trabalho (padrão combinado — não precisa perguntar)
 
@@ -601,6 +599,17 @@ entrevistador).
   explica para que serve cada bloco; o que faltar, escreva e diga a ele que
   escreveu. A `dica` é a entrega em voz alta.
 
+**Já houve um MÓDULO 05** ("Analytics Engineer prep": o pitch do projeto de
+OEE do dono, em inglês e em português) e ele **saiu a pedido do dono**, no
+commit seguinte ao `8128343`. Ele era um **segundo banco** para o motor deste
+módulo, e levou junto o andaime que existia só para ele: o `js/data-project.js`,
+o `testes/projeto.js`, o mapa `INTERVIEW_MODULES`, o banco como argumento das
+funções do motor e a lista de bancos do `validar.js`. Tudo isso virou caminho
+morto no minuto em que o módulo saiu, e caminho morto é o que este projeto
+tira — está inteiro no histórico do git se a ideia voltar, e voltar é barato:
+era um arquivo de dados mais quatro linhas de ligação. O `enCheckProjectResults_r1`
+fica órfão no `localStorage` de quem praticou, sem efeito.
+
 **Já houve um `kind:"open"`** (responder livre e marcar um checklist de
 autoavaliação) e ele **saiu**: com todas as perguntas indo virar espelho, a
 tela dele era caminho morto, e caminho morto no `app.js` é o que o projeto
@@ -712,43 +721,6 @@ são os `pontos`, que agora servem de roteiro de escrita, não de nota.
   por módulo só cria divergência visual.
 - O progresso da rodada só aparece com mais de um bloco escolhido.
 
-## Regras do módulo "Analytics Engineer prep"
-
-O pitch do projeto do dono (o pipeline de OEE), em `js/data-project.js`, para
-ele treinar até sair sem pensar — **nos dois idiomas**.
-
-- **Um motor, dois bancos.** As telas do espelho (escolha da unidade, escolha
-  dos blocos, rodada, resultado), a nota por palavra, a marca do texto e o
-  histórico que mescla são os do módulo 04. O 05 é um **segundo banco**
-  (`PROJECT_UNITS`) para o mesmo motor: `INTERVIEW_MODULES` em `js/app.js` diz,
-  por módulo, qual banco, qual chave de histórico e três textos de tela — e
-  nada mais. As funções do motor (`getInterviewRound`, `getInterviewBlocks`,
-  `getInterviewBlockByKey`, `getInterviewQuestionById`) recebem o banco como
-  último argumento, e sem ele usam o da entrevista.
-  **Não duplique as telas por módulo**: é o caminho curto e a próxima
-  divergência a consertar. É a mesma decisão que faz três módulos usarem o
-  corretor do `js/data-translate.js`.
-- **Cada IDIOMA é uma unidade** (`p-en` e `p-pt`), com os mesmos cinco blocos,
-  o mesmo conteúdo e os mesmos números — e com histórico próprio. A chave do
-  bloco traz o idioma (`p-pt-b3`), como a da pergunta traz a pergunta.
-- **O campo do texto a reproduzir chama `en` nos dois idiomas.** O nome veio do
-  módulo 04 e quer dizer "o texto que tem de ser escrito", não "o inglês" — no
-  `p-pt` o que está lá é português. O que continua proibido é o campo `pt` de
-  deixa: nenhum dos bancos dá a frase pronta na outra língua.
-- **A `funcao` é a mesma nos dois idiomas** (o bloco faz o mesmo trabalho em
-  inglês e em português) e **a `dica` muda**, porque entregar nas duas línguas
-  não é a mesma coisa. O teste do módulo trava as duas coisas.
-- **O histórico mora em `PROJECT_STORAGE_KEY`**, separado do da entrevista.
-  Praticar o pitch não pode encostar na nota do módulo 04, e o teste confere
-  isso nas duas direções.
-- Os blocos do pitch são **maiores** que os de uma resposta de entrevista (o
-  maior tem 86 palavras), e foi por isso que a faixa do validador subiu para
-  8 a 95 palavras. A faixa vale para os dois bancos.
-- **Validador e testes valem para os DOIS bancos.** O `validar.js` percorre uma
-  lista (`BANCOS`), então banco novo entra ali e já nasce coberto; o
-  `testes/projeto.js` cuida do que é só do 05 (os dois idiomas, a separação do
-  histórico, o card da tela inicial).
-
 ## Antes de publicar
 
 **A bateria mora em `testes/`, no próprio repositório, e roda inteira com um
@@ -769,7 +741,7 @@ carrega o `js/app.js` com um esqueleto de DOM. Isso importa: dá para conferir a
 **porcentagem que a tela mostra**, e não só a régua que a calcula — era
 exatamente essa diferença que escondia o bug dos 11%.
 
-- `node --check` nos seis arquivos de `js/`
+- `node --check` nos cinco arquivos de `js/`
 - Validar os bancos: toda categoria com teste e prática, 4 opções e 4 explicações,
   `correct` dentro do intervalo, ids únicos; nos cartões de tradução, todo `deck`
   existente e a contagem por deck igual à do CSV **menos os cartões da lista de
@@ -820,11 +792,6 @@ exatamente essa diferença que escondia o bug dos 11%.
   engole uma palavra numa frase de doze). **A `funcao` aparece antes de escrever
   e a `dica` só depois de conferir.** **Nenhuma pergunta sem resposta
   padrão pode entrar na rodada** — nem no `getInterviewRound()` nem na tela
-- **Módulo do pitch (05):** os dois idiomas existem com os mesmos blocos, o
-  mesmo tópico e a mesma `funcao`; escrever o português não conta como o
-  inglês; a tela de escolha pergunta o IDIOMA; uma rodada não mistura os dois;
-  a nota do pitch vai para a chave do 05 e **não encosta** na do 04, nem o
-  contrário; trocar de módulo esquece a unidade aberta
 - Teste das unidades: 15 na grade, só as carregadas com link, toda chave de deck
   começando com a chave da sua unidade, nenhum deck vazando de uma unidade para
   outra, e o histórico gravado no formato antigo migrando para a chave com prefixo
@@ -866,9 +833,7 @@ exatamente essa diferença que escondia o bug dos 11%.
   mesmo não existindo ainda no banco
 - Smoke test no Chromium (Playwright, `executablePath: '/opt/pw-browsers/chromium'`):
   abrir `index.html` por `file://`, responder o teste inteiro, chegar no resultado
-  e rodar a prática dirigida; no módulo do pitch, abrir a grade dos idiomas,
-  escrever um bloco inteiro e conferir que a nota foi para a chave do 05;
-  no módulo de tradução, escolher um deck e passar por
+  e rodar a prática dirigida; no módulo de tradução, escolher um deck e passar por
   um acerto, um erro de digitação, uma resposta diferente (com a autoavaliação) e
   um "Não lembro"; na entrevista, responder uma pergunta, pular outra, marcar e
   desmarcar o checklist e conferir que o texto digitado sobrevive ao modal de
